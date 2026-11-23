@@ -8,6 +8,7 @@ export const zh = {
     search: "搜索",
     clear: "清除",
     copy: "复制",
+    noData: "无数据",
     copied: "已复制",
     enabled: "已启用",
     disabled: "已禁用",
@@ -23,7 +24,7 @@ export const zh = {
     subtitle: "生物信息工具库",
     selectTool: "选择工具开始使用",
     welcome: "欢迎使用生物信息工具库",
-    welcomeDesc: "从左侧选择一个工具开始使用。所有计算都在您的浏览器中本地进行，确保数据安全。",
+    welcomeDesc: "从左侧选择工具。本地工具在浏览器中计算，联网工具会在提交前注明数据去向。",
     backToHome: "返回首页",
     expandSidebar: "展开侧边栏",
     collapseSidebar: "收起侧边栏",
@@ -221,6 +222,7 @@ export const zh = {
       extremeText: "距离>100表示差异较大。",
     },
     "sequence-stats": {
+      analysisFailed: "分析未能完成。请重试，或将输入拆成较小的批次。",
       name: "序列统计分析器",
       description: "计算序列长度、GC含量、碱基频率、复杂度和重复序列检测",
       sequenceLabel: "输入序列",
@@ -974,6 +976,7 @@ export const zh = {
       },
     },
     mutalyzer: {
+      privacyNotice: "查询参数（包括描述提取时输入的两条序列）将通过 BioTools 代理发送给 Mutalyzer。Mutalyzer 通过上游请求 URL 接收这些字段。",
       name: "Mutalyzer",
       description: "HGVS变异描述验证、标准化、格式转换和序列映射工具，集成Mutalyzer官方API",
       apiNotice: "请注意：所有请求将被发送到",
@@ -1039,6 +1042,7 @@ export const zh = {
       output: "输出",
     },
     spliceai: {
+      privacyNotice: "变异、参考版本、模型、距离和掩码设置将通过 BioTools 代理发送给 SpliceAI 或 Pangolin 服务。上游服务通过请求 URL 接收这些参数。",
       name: "剪接位点有害性预测",
       description: "使用SpliceAI和Pangolin模型预测变异对剪接位点的影响，支持GRCh37和GRCh38",
       apiNotice: "请注意：所有请求将被发送到 ",
@@ -1121,6 +1125,7 @@ export const zh = {
       showOtherTranscripts: "显示其他转录本",
     },
     transvar: {
+      privacyNotice: "变异、参考版本、注释模式和数据库选项将通过 BioTools 代理发送给 Hugging Face 上的 TransVar 服务。",
       name: "TransVar变异注释",
       description: "HGVS变异描述格式转换与注释工具，支持g./c./p.坐标相互转换",
       apiNotice: "请注意：所有请求将被发送到 ",

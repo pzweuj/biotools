@@ -13,19 +13,23 @@ export interface FastaLike {
 export function toDelimited<T extends Record<string, unknown>>(
   rows: T[],
   delimiter: "," | "\t" = ",",
-  options?: { headers?: string[] },
+  options?: { headers?: string[]; clipboard?: boolean },
 ): string {
   if (rows.length === 0) return ""
   const headers = options?.headers ?? Array.from(new Set(rows.flatMap((r) => Object.keys(r))))
   const escape = (cell: unknown): string => {
-    const s = cell == null ? "" : String(cell)
-    // CSV 转义：含分隔符 / 引号 / 换行时用引号包，并把内部引号双写
-    if (delimiter === "," && /[",\r\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`
-    if (delimiter === "\t" && /[\t\r\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`
-    return s
+    let value = cell == null ? "" : String(cell)
+    if (options?.clipboard) value = value.replace(/[\t\r\n]/g, " ")
+    if (typeof cell === "string" && (/^[\t\r\n]/.test(cell) || /^[=+\-@\uFF1D\uFF0B\uFF0D\uFF20]/u.test(value.trimStart()))) {
+      value = "'" + value
+    }
+    if (value.includes(delimiter) || /["\r\n]/.test(value)) {
+      return '"' + value.replace(/"/g, '""') + '"'
+    }
+    return value
   }
-  const head = headers.join(delimiter)
-  const body = rows.map((r) => headers.map((h) => escape((r as Record<string, unknown>)[h])).join(delimiter)).join("\n")
+  const head = headers.map(escape).join(delimiter)
+  const body = rows.map((row) => headers.map((header) => escape(row[header])).join(delimiter)).join("\n")
   return `${head}\n${body}`
 }
 

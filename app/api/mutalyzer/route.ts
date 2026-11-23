@@ -1,69 +1,41 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { forwardJson, InvalidRequest, proxyJson, readJsonObject, requiredText } from "@/lib/proxy-request"
 
-const MUTALYZER_API_BASE = 'https://mutalyzer.nl/api'
-const REQUEST_TIMEOUT_MS = 30_000
+const BASE = "https://mutalyzer.nl/api/"
 
-// 仅允许 GET；其他方法显式拒绝
-export async function POST() {
-  return NextResponse.json({ error: 'Method not allowed' }, { status: 405 })
-}
-export async function PUT() {
-  return NextResponse.json({ error: 'Method not allowed' }, { status: 405 })
-}
-export async function DELETE() {
-  return NextResponse.json({ error: 'Method not allowed' }, { status: 405 })
+export function GET() {
+  return proxyJson({ error: "Method not allowed" }, 405, { Allow: "POST" })
 }
 
-export async function GET(request: NextRequest) {
+export async function POST(request: Request) {
   try {
-    const { searchParams } = new URL(request.url)
-    const endpoint = searchParams.get('endpoint')
-
-    if (!endpoint) {
-      return NextResponse.json(
-        { error: 'Missing endpoint parameter' },
-        { status: 400 }
-      )
+    const body = await readJsonObject(request, 256 * 1024)
+    let url: URL
+    switch (body.operation) {
+      case "normalize":
+      case "mutate": {
+        const description = requiredText(body.description, "description")
+        if (description === "." || description === "..") throw new InvalidRequest("Invalid description")
+        url = new URL(`${body.operation}/${encodeURIComponent(description)}`, BASE)
+        break
+      }
+      case "map":
+        url = new URL("map/", BASE)
+        url.searchParams.set("description", requiredText(body.description, "description"))
+        url.searchParams.set("reference_id", requiredText(body.referenceId, "referenceId"))
+        break
+      case "description_extract":
+        url = new URL("description_extract/", BASE)
+        url.searchParams.set("reference", requiredText(body.reference, "reference"))
+        url.searchParams.set("observed", requiredText(body.observed, "observed"))
+        break
+      default:
+        throw new InvalidRequest("Invalid operation")
     }
 
-    // endpoint 必须以 / 开头，且不允许 // (避免协议跳转) 与 .. (路径穿越)
-    if (!endpoint.startsWith('/') || endpoint.includes('//') || endpoint.includes('..')) {
-      return NextResponse.json(
-        { error: 'Invalid endpoint format' },
-        { status: 400 }
-      )
-    }
-
-    const mutalyzerUrl = `${MUTALYZER_API_BASE}${endpoint}`
-
-    const response = await fetch(mutalyzerUrl, {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    })
-
-    if (!response.ok) {
-      // 仅暴露状态码，不回显上游响应体
-      return NextResponse.json(
-        { error: `Upstream API error: ${response.status}` },
-        { status: response.status }
-      )
-    }
-
-    const data = await response.json()
-
-    return NextResponse.json(data, {
-      status: 200,
-      headers: {
-        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
-      },
-    })
+    const result = await forwardJson("mutalyzer", url, 30_000, { headers: { Accept: "application/json" } })
+    return "error" in result ? proxyJson({ error: result.error }, result.status) : proxyJson(result.data)
   } catch (error) {
-    // 区分超时与其他错误
-    if (error instanceof DOMException && error.name === 'TimeoutError') {
-      return NextResponse.json({ error: 'Upstream timeout' }, { status: 504 })
-    }
-    console.error('Mutalyzer proxy error:', error)
-    return NextResponse.json({ error: 'Proxy error' }, { status: 502 })
+    if (error instanceof InvalidRequest) return proxyJson({ error: error.message }, error.status)
+    throw error
   }
 }

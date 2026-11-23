@@ -4,10 +4,14 @@ English | [中文](./README.md)
 
 A modern collection of bioinformatics tools providing commonly used molecular biology calculations and reference tools.
 
+## Privacy
+
+Local tools run in your browser. Mutalyzer, SpliceAI/Pangolin, and TransVar send submitted queries through the BioTools proxy to the selected service. ManeLoca, DeepHPO, Warfarin, and FusionDraw open external sites. See the form notices and [privacy policy](./public/privacy.html) for details.
+
 ## 🚀 Quick Start
 
 ### Requirements
-- Node.js 18.0 or higher
+- Node.js 20.9 or higher
 - pnpm (recommended) or npm
 
 ### Install Dependencies

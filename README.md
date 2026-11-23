@@ -6,18 +6,12 @@
 
 ## 🔒 隐私优先 / 本地计算
 
-**所有计算都在你的浏览器中本地完成** —— 序列、引物、qPCR Cq 表、VCF 等数据**永远不会**上传到服务器。
-
-- 🔒 **本地工具（30 个）**：序列分析、序列查找、引物 Tm、PCR、qPCR、TMB、限制酶、稀释、缓冲液… 全部在浏览器内执行。
-- 🌐 **联网工具（7 个）**：Mutalyzer、SpliceAI、TransVar、ManeLoca、DeepHPO、Warfarin、FusionDraw 调用各自上游 API；侧边栏明确标记 `🌐 Online` 徽章。
-- 🚫 **零账号、零云存储**：没有登录、没有用户数据库、没有日志。
-- 🚫 **零 AI 入参**：项目实验性的 PageAgent 已下线，不会把你的输入交给任何大模型。
-- 📊 仅启用 [Vercel Analytics](https://vercel.com/docs/analytics) 的访问统计（PV / Web Vitals 指标），**不收集任何输入数据**。
+本地工具在浏览器中计算。Mutalyzer、SpliceAI/Pangolin 和 TransVar 将提交的查询发给 BioTools 代理，再由代理转发给所选服务。ManeLoca、DeepHPO、Warfarin 和 FusionDraw 打开各自的网站。提交前的数据去向见表单和[隐私政策](./public/privacy.html)。
 
 ## 🚀 快速开始
 
 ### 环境要求
-- Node.js 20.0 或更高版本
+- Node.js 20.9 或更高版本
 - pnpm 9（推荐）或 npm
 
 ### 安装与运行

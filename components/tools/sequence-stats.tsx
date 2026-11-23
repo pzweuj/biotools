@@ -1,7 +1,7 @@
 "use client"
 import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
 
-import { useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -15,32 +15,7 @@ import { useI18n } from "@/lib/i18n"
 import { useToolStorage } from "@/hooks/use-tool-storage"
 import { TryExample } from "@/components/try-example"
 import { ResultActions } from "@/components/result-actions"
-import { findRepeats, normalizeSequence, parseFasta, shannonEntropy } from "@/lib/bio"
-import type { RepeatInfo } from "@/lib/bio"
-
-interface BaseStats {
-  A: number
-  T: number
-  G: number
-  C: number
-  N: number
-  other: number
-}
-
-interface SequenceResult {
-  id: number
-  name: string
-  originalSequence: string
-  cleanSequence: string
-  length: number
-  gcContent: number
-  atContent: number
-  baseStats: BaseStats
-  basePercentages: BaseStats
-  complexity: number
-  repeats: RepeatInfo[]
-  dinucleotideFreq: { [key: string]: number }
-}
+import { sequenceStatsTableRows, type SequenceResult, type analyzeSequenceStats } from "@/lib/bio/sequence-stats"
 
 export function SequenceStats() {
   const { t } = useI18n()
@@ -49,109 +24,47 @@ export function SequenceStats() {
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [inputError, setInputError] = useState<string | null>(null)
 
-  // 计算序列复杂度 (Shannon entropy)
-  const calculateComplexity = (sequence: string): number => {
-    return Math.round((shannonEntropy(sequence) / 2) * 100)
-  }
+  const activeWorker = useRef<Worker | null>(null)
+  const tableRows = useMemo(() => sequenceStatsTableRows(results), [results])
 
-  // 检测重复序列 — 使用 lib/bio 集中实现
+  useEffect(() => () => activeWorker.current?.terminate(), [])
 
-  // 计算二核苷酸频率
-  const calculateDinucleotideFreq = (sequence: string): { [key: string]: number } => {
-    const dinucleotides = ['AA', 'AT', 'AG', 'AC', 'TA', 'TT', 'TG', 'TC', 'GA', 'GT', 'GG', 'GC', 'CA', 'CT', 'CG', 'CC']
-    const freq: { [key: string]: number } = {}
-    
-    dinucleotides.forEach(di => {
-      freq[di] = 0
-    })
-
-    for (let i = 0; i < sequence.length - 1; i++) {
-      const dinuc = sequence.substring(i, i + 2)
-      if (freq.hasOwnProperty(dinuc)) {
-        freq[dinuc]++
-      }
-    }
-
-    return freq
-  }
-
-  const analyzeSequences = async () => {
-    if (!sequences.trim()) return
-
-    setIsAnalyzing(true)
-    
-    // 添加延迟以显示加载状态
-    await new Promise(resolve => setTimeout(resolve, 100))
-
-    const records = sequences.includes(">")
-      ? parseFasta(sequences).map((record, index) => ({ name: record.id || record.description || `Sequence ${index + 1}`, sequence: record.sequence }))
-      : sequences.split('\n').map((line, index) => ({ name: `Sequence ${index + 1}`, sequence: line.trim() })).filter((record) => record.sequence.length > 0)
-
-    const newResults: SequenceResult[] = []
-    let invalidMessage: string | null = null
-
-    records.forEach((record, index) => {
-      const name = record.name || `Sequence ${index + 1}`
-      const diagnostics = normalizeSequence(record.sequence, "iupac-dna")
-      if (diagnostics.issues.length > 0) {
-        const issue = diagnostics.issues[0]
-        invalidMessage = `${name}: invalid character "${issue.character}" at sequence position ${issue.position}`
-        return
-      }
-      const cleanSeq = diagnostics.sequence
-      if (cleanSeq.length === 0) return
-
-      const length = cleanSeq.length
-      
-      // 计算碱基统计
-      const baseStats: BaseStats = {
-        A: (cleanSeq.match(/A/g) || []).length,
-        T: (cleanSeq.match(/T/g) || []).length,
-        G: (cleanSeq.match(/G/g) || []).length,
-        C: (cleanSeq.match(/C/g) || []).length,
-        N: (cleanSeq.match(/N/g) || []).length,
-        other: length - (cleanSeq.match(/[ATGCN]/g) || []).length
-      }
-
-      // 计算百分比
-      const basePercentages: BaseStats = {
-        A: Math.round((baseStats.A / length) * 100 * 10) / 10,
-        T: Math.round((baseStats.T / length) * 100 * 10) / 10,
-        G: Math.round((baseStats.G / length) * 100 * 10) / 10,
-        C: Math.round((baseStats.C / length) * 100 * 10) / 10,
-        N: Math.round((baseStats.N / length) * 100 * 10) / 10,
-        other: Math.round((baseStats.other / length) * 100 * 10) / 10
-      }
-
-      const gcContent = Math.round(((baseStats.G + baseStats.C) / length) * 100 * 10) / 10
-      const atContent = Math.round(((baseStats.A + baseStats.T) / length) * 100 * 10) / 10
-      const complexity = calculateComplexity(cleanSeq)
-      const repeats = findRepeats(cleanSeq)
-      const dinucleotideFreq = calculateDinucleotideFreq(cleanSeq)
-
-      newResults.push({
-        id: index + 1,
-        name,
-        originalSequence: record.sequence,
-        cleanSequence: cleanSeq,
-        length,
-        gcContent,
-        atContent,
-        baseStats,
-        basePercentages,
-        complexity,
-        repeats,
-        dinucleotideFreq
-      })
-    })
-
-    setResults(newResults)
-    setInputError(invalidMessage)
+  const cancelAnalysis = () => {
+    activeWorker.current?.terminate()
+    activeWorker.current = null
     setIsAnalyzing(false)
   }
 
-  const clearResults = () => {
-    setSequences("")
+  const analyzeSequences = () => {
+    if (!sequences.trim()) return
+    cancelAnalysis()
+    setInputError(null)
+    setIsAnalyzing(true)
+
+    try {
+      const worker = new Worker(new URL("./sequence-stats.worker.ts", import.meta.url), { type: "module" })
+      activeWorker.current = worker
+      worker.onmessage = (event: MessageEvent<ReturnType<typeof analyzeSequenceStats>>) => {
+        if (activeWorker.current !== worker) return
+        setResults(event.data.results)
+        setInputError(event.data.inputError)
+        cancelAnalysis()
+      }
+      worker.onerror = () => {
+        if (activeWorker.current !== worker) return
+        setInputError(t("tools.sequence-stats.analysisFailed"))
+        cancelAnalysis()
+      }
+      worker.postMessage(sequences)
+    } catch {
+      setInputError(t("tools.sequence-stats.analysisFailed"))
+      cancelAnalysis()
+    }
+  }
+
+  const changeInput = (value: string) => {
+    cancelAnalysis()
+    setSequences(value)
     setResults([])
     setInputError(null)
   }
@@ -175,7 +88,7 @@ export function SequenceStats() {
             id="sequences"
             placeholder={t("tools.sequence-stats.sequencePlaceholder")}
             value={sequences}
-            onChange={(e) => { setSequences(e.target.value); setResults([]); setInputError(null) }}
+            onChange={(event) => changeInput(event.target.value)}
             className="terminal-input min-h-[120px] font-mono"
             rows={6}
           />
@@ -195,10 +108,10 @@ export function SequenceStats() {
           </Button>
           <TryExample
             example={{ sequences: `>seq1 test\nATCGTACGTTAGCATCGATCGATCGATCGATCGTAGCTAGCTAGCATCG\n>seq2 control\nTAGCTAGCTAGCTAGCTGCTAGCTAGCTAGCTAGCTGCTGCTGCTAGC\n>seq3\nCGTACGATCGTAGCTAGCTACGTACGATCGTAGCTAGCTA` }}
-            onApply={(data) => setSequences(String(data.sequences ?? ""))}
+            onApply={(data) => changeInput(String(data.sequences ?? ""))}
           />
           <Button
-            onClick={clearResults}
+            onClick={() => changeInput("")}
             variant="outline"
             className=""
             disabled={!sequences.trim() && results.length === 0}
@@ -410,6 +323,7 @@ export function SequenceStats() {
 
             <ResultActions
               rows={results}
+              tableRows={tableRows}
               fasta={results.map((r: SequenceResult) => ({ id: r.name || `seq_${r.id}`, sequence: r.cleanSequence }))}
               filename="sequence-stats-results"
             />

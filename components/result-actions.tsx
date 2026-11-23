@@ -17,6 +17,7 @@ import { copyText, downloadBlob, extFor, mimeFor, toDelimited, toFastaText, toMa
 
 export interface ResultActionsProps<T = Record<string, unknown>> {
   rows: T[]
+  tableRows?: Record<string, unknown>[]
   headers?: string[]
   fasta?: FastaLike[]
   filename?: string
@@ -25,6 +26,7 @@ export interface ResultActionsProps<T = Record<string, unknown>> {
 
 export function ResultActions<T>({
   rows,
+  tableRows = rows as Record<string, unknown>[],
   headers,
   fasta,
   filename = "biotools-export",
@@ -33,17 +35,17 @@ export function ResultActions<T>({
   const { t } = useI18n()
   const [copied, setCopied] = useState(false)
 
-  const hasRows = rows.length > 0
+  const hasRows = tableRows.length > 0
   const hasFasta = fasta && fasta.length > 0
 
   if (!hasRows && !hasFasta) return null
 
   const exportCsv = () => {
-    const text = toDelimited(rows as Record<string, unknown>[], ",", { headers })
+    const text = toDelimited(tableRows, ",", { headers })
     downloadBlob(text, `${filename}.csv`, mimeFor("csv"))
   }
   const exportTsv = () => {
-    const text = toDelimited(rows as Record<string, unknown>[], "\t", { headers })
+    const text = toDelimited(tableRows, "\t", { headers })
     downloadBlob(text, `${filename}.tsv`, mimeFor("tsv"))
   }
   const exportJson = () => {
@@ -56,11 +58,11 @@ export function ResultActions<T>({
     downloadBlob(text, `${filename}.fasta`, mimeFor("fasta"))
   }
   const exportMarkdown = () => {
-    const text = toMarkdownTable(rows as Record<string, unknown>[], headers)
+    const text = toMarkdownTable(tableRows, headers)
     downloadBlob(text, `${filename}.md`, mimeFor("markdown"))
   }
   const copyTable = async () => {
-    const text = toDelimited(rows as Record<string, unknown>[], "\t", { headers })
+    const text = toDelimited(tableRows, "\t", { headers, clipboard: true })
     try {
       await copyText(text)
       setCopied(true)

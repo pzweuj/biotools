@@ -8,6 +8,7 @@ export const en = {
     search: "Search",
     clear: "Clear",
     copy: "Copy",
+    noData: "No data",
     copied: "Copied",
     enabled: "Enabled",
     disabled: "Disabled",
@@ -23,8 +24,7 @@ export const en = {
     subtitle: "Bioinformatics Tools Lib",
     selectTool: "Select a tool to get started",
     welcome: "Welcome to BioTools",
-    welcomeDesc:
-      "Select a tool from the sidebar to get started. All calculations are performed locally in your browser for data security.",
+    welcomeDesc: "Choose a tool from the sidebar. Local tools run in your browser. Online tools show where your input goes before you submit.",
     backToHome: "Back to Home",
     expandSidebar: "Expand Sidebar",
     collapseSidebar: "Collapse Sidebar",
@@ -222,6 +222,7 @@ export const en = {
       extremeText: "Distance >100 indicates large difference.",
     },
     "sequence-stats": {
+      analysisFailed: "Analysis could not finish. Retry or split the input into smaller batches.",
       name: "Sequence Statistics Analyzer",
       description: "Calculate sequence length, GC content, base frequency, complexity and repeat detection",
       sequenceLabel: "Input Sequences",
@@ -977,6 +978,7 @@ export const en = {
       },
     },
     mutalyzer: {
+      privacyNotice: "BioTools forwards your query to Mutalyzer, including both sequences when extracting a description. Mutalyzer receives these fields in the upstream request URL.",
       name: "Mutalyzer",
       description: "HGVS variant description validation, normalization, format conversion and sequence mapping tool, integrated with official Mutalyzer API",
       apiNotice: "Please note: All requests will be sent to",
@@ -1042,6 +1044,7 @@ export const en = {
       output: "Output",
     },
     spliceai: {
+      privacyNotice: "BioTools forwards your variant, reference build, model, distance, and masking settings to SpliceAI or Pangolin. The upstream service receives these fields in the request URL.",
       name: "Splice Site Pathogenicity Prediction",
       description: "Predict the effect of variants on splice sites using SpliceAI and Pangolin models, supporting GRCh37 and GRCh38",
       apiNotice: "Please note: All requests will be sent to ",
@@ -1124,6 +1127,7 @@ export const en = {
       showOtherTranscripts: "Show Other Transcripts",
     },
     transvar: {
+      privacyNotice: "BioTools forwards your variants, reference build, annotation mode, and database choices to TransVar on Hugging Face.",
       name: "TransVar Variant Annotation",
       description: "HGVS variant description conversion and annotation tool, supporting g./c./p. coordinate conversion",
       apiNotice: "Please note: All requests will be sent to ",

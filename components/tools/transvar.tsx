@@ -474,6 +474,7 @@ export function TransVar() {
             </p>
           </div>
 
+          <p className="text-sm text-muted-foreground">{t("tools.transvar.privacyNotice")}</p>
           {/* Submit Button */}
           <Button
             onClick={handleSubmit}

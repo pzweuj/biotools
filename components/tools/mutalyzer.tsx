@@ -14,6 +14,11 @@ import { Copy, Send, AlertCircle, ExternalLink } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 
 // 使用本地API代理避免CORS问题
+type MutalyzerQuery =
+  | { operation: "normalize" | "mutate"; description: string }
+  | { operation: "map"; description: string; referenceId: string }
+  | { operation: "description_extract"; reference: string; observed: string }
+
 const MUTALYZER_API_PROXY = "/api/mutalyzer"
 
 // 定义 Mutalyzer API 响应类型
@@ -128,10 +133,13 @@ export function Mutalyzer() {
   const [convertResult, setConvertResult] = useState<ApiResult | null>(null)
 
   // API call helper - 通过本地代理调用Mutalyzer API
-  const callMutalyzerApi = async (endpoint: string): Promise<ApiResult> => {
+  const callMutalyzerApi = async (payload: MutalyzerQuery): Promise<ApiResult> => {
     try {
-      // 使用本地API代理，将endpoint作为查询参数传递
-      const response = await fetch(`${MUTALYZER_API_PROXY}?endpoint=${encodeURIComponent(endpoint)}`)
+      const response = await fetch(MUTALYZER_API_PROXY, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      })
       if (!response.ok) {
         // 代理只返回状态，不回显上游响应体
         const errorData = await response.json().catch(() => ({ error: response.statusText }))
@@ -151,7 +159,7 @@ export function Mutalyzer() {
   const handleNormalize = async () => {
     if (!normalizeInput.trim()) return
     setLoading(true)
-    const result = await callMutalyzerApi(`/normalize/${encodeURIComponent(normalizeInput)}`)
+    const result = await callMutalyzerApi({ operation: "normalize", description: normalizeInput })
     setNormalizeResult(result)
     setLoading(false)
   }
@@ -160,9 +168,7 @@ export function Mutalyzer() {
   const handleMap = async () => {
     if (!mapDescription.trim() || !mapReferenceId.trim()) return
     setLoading(true)
-    const result = await callMutalyzerApi(
-      `/map/?description=${encodeURIComponent(mapDescription)}&reference_id=${encodeURIComponent(mapReferenceId)}`
-    )
+    const result = await callMutalyzerApi({ operation: "map", description: mapDescription, referenceId: mapReferenceId })
     setMapResult(result)
     setLoading(false)
   }
@@ -171,9 +177,7 @@ export function Mutalyzer() {
   const handleExtract = async () => {
     if (!extractReference.trim() || !extractObserved.trim()) return
     setLoading(true)
-    const result = await callMutalyzerApi(
-      `/description_extract/?reference=${encodeURIComponent(extractReference)}&observed=${encodeURIComponent(extractObserved)}`
-    )
+    const result = await callMutalyzerApi({ operation: "description_extract", reference: extractReference, observed: extractObserved })
     setExtractResult(result)
     setLoading(false)
   }
@@ -182,7 +186,7 @@ export function Mutalyzer() {
   const handleMutate = async () => {
     if (!mutateInput.trim()) return
     setLoading(true)
-    const result = await callMutalyzerApi(`/mutate/${encodeURIComponent(mutateInput)}`)
+    const result = await callMutalyzerApi({ operation: "mutate", description: mutateInput })
     setMutateResult(result)
     setLoading(false)
   }
@@ -191,7 +195,7 @@ export function Mutalyzer() {
   const handleConvert = async () => {
     if (!convertInput.trim()) return
     setLoading(true)
-    const result = await callMutalyzerApi(`/normalize/${encodeURIComponent(convertInput)}`)
+    const result = await callMutalyzerApi({ operation: "normalize", description: convertInput })
     setConvertResult(result)
     setLoading(false)
   }
@@ -637,6 +641,8 @@ export function Mutalyzer() {
                 </AlertDescription>
               </Alert>
 
+              <p className="text-sm text-muted-foreground">{t("tools.mutalyzer.privacyNotice")}</p>
+
               <Button 
                 onClick={handleConvert} 
                 disabled={loading || !convertInput.trim()}
@@ -667,6 +673,7 @@ export function Mutalyzer() {
                   {t("tools.mutalyzer.normalizeHint")}
                 </p>
               </div>
+              <p className="text-sm text-muted-foreground">{t("tools.mutalyzer.privacyNotice")}</p>
               <Button 
                 onClick={handleNormalize} 
                 disabled={loading || !normalizeInput.trim()}
@@ -711,6 +718,7 @@ export function Mutalyzer() {
                   {t("tools.mutalyzer.mapHint")}
                 </p>
               </div>
+              <p className="text-sm text-muted-foreground">{t("tools.mutalyzer.privacyNotice")}</p>
               <Button 
                 onClick={handleMap} 
                 disabled={loading || !mapDescription.trim() || !mapReferenceId.trim()}
@@ -755,6 +763,7 @@ export function Mutalyzer() {
                   {t("tools.mutalyzer.extractHint")}
                 </p>
               </div>
+              <p className="text-sm text-muted-foreground">{t("tools.mutalyzer.privacyNotice")}</p>
               <Button 
                 onClick={handleExtract} 
                 disabled={loading || !extractReference.trim() || !extractObserved.trim()}
@@ -785,6 +794,7 @@ export function Mutalyzer() {
                   {t("tools.mutalyzer.mutateHint")}
                 </p>
               </div>
+              <p className="text-sm text-muted-foreground">{t("tools.mutalyzer.privacyNotice")}</p>
               <Button 
                 onClick={handleMutate} 
                 disabled={loading || !mutateInput.trim()}

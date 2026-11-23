@@ -29,9 +29,10 @@
         <div class="lang">中文</div>
         <p>我们高度重视用户隐私。为此，我们制定了如下简明政策：</p>
         <ul>
-          <li>我们的应用不收集任何用户的隐私信息。</li>
-          <li>我们不将你的任何信息与第三方共享。</li>
-          <li>你在工具中的输入仅保存在你的本地设备中（如浏览器本地存储/缓存），不会被上传到我们的服务器。</li>
+          <li>本地工具在浏览器中计算。部分工具会在当前标签页的会话存储中保存输入。</li>
+          <li>提交 Mutalyzer、SpliceAI/Pangolin 或 TransVar 查询后，BioTools 代理会收到表单中列明的字段，并转发给对应服务。Mutalyzer 和 SpliceAI/Pangolin 通过上游请求 URL 接收查询字段。代理响应禁止缓存。</li>
+          <li>ManeLoca、DeepHPO、Warfarin 和 FusionDraw 会打开外站。外站的数据处理适用其自己的隐私政策。</li>
+          <li>本站使用 Vercel Analytics 统计页面访问。网页未将工具输入作为统计事件发送。</li>
         </ul>
 
         <h2>本地存储与偏好</h2>
@@ -47,9 +48,10 @@
         <div class="lang">English</div>
         <p>We take your privacy seriously. Our concise policy is:</p>
         <ul>
-          <li>We do not collect any personal data from users of our website or apps.</li>
-          <li>We do not share any of your information with third parties.</li>
-          <li>Your inputs are stored only on your local device (e.g., browser local storage/cache) and are not uploaded to our servers.</li>
+          <li>Local tools run in your browser. Some tools keep input in the current tab’s session storage.</li>
+          <li>When you submit a Mutalyzer, SpliceAI/Pangolin, or TransVar query, the BioTools proxy receives the fields listed on the form and forwards them to the relevant service. Mutalyzer and SpliceAI/Pangolin receive query fields in the upstream request URL. Proxy responses are marked no-store.</li>
+          <li>ManeLoca, DeepHPO, Warfarin, and FusionDraw open external sites. Those sites apply their own privacy policies.</li>
+          <li>BioTools uses Vercel Analytics to count page visits. The website does not send tool inputs as analytics events.</li>
         </ul>
 
         <h2>Local Storage & Preferences</h2>

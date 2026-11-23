@@ -1,7 +1,7 @@
 "use client"
 import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -18,6 +18,11 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 
 // Local API proxy
 const API_PROXY = "/api/spliceai"
+
+function numericScore(value: unknown): number {
+  if (typeof value === "number") return value
+  return typeof value === "string" && value.trim() ? Number(value) : NaN
+}
 
 interface ScoreBase {
   g_name: string
@@ -104,11 +109,14 @@ interface SpliceAiModelResponse extends PredictionMeta {
 
 type PredictionResponse = PangolinResponse | SpliceAiModelResponse
 
-interface ApiResult {
-  success: boolean
-  data?: PredictionResponse
-  error?: string
-}
+type Model = "spliceai" | "pangolin"
+type PredictionRequest = PredictionMeta & { model: Model }
+
+type ApiResult =
+  | { success: false; error: string }
+  | { success: true; request: PredictionRequest; prediction:
+      | { model: "spliceai"; data: SpliceAiModelResponse }
+      | { model: "pangolin"; data: PangolinResponse } }
 
 export function SpliceAI() {
   const { t } = useI18n()
@@ -118,11 +126,26 @@ export function SpliceAI() {
   // Input parameters
   const [variant, setVariant] = useState("")
   const [hgVersion, setHgVersion] = useState("38")
-  const [model, setModel] = useState("pangolin")
+  const [model, setModel] = useState<Model>("pangolin")
   const [distance, setDistance] = useState("50")
   const [mask, setMask] = useState("0")
 
   const [result, setResult] = useState<ApiResult | null>(null)
+
+  const activeRequest = useRef<AbortController | null>(null)
+  useEffect(() => () => {
+    activeRequest.current?.abort()
+    activeRequest.current = null
+  }, [])
+
+  const changeModel = (next: string) => {
+    if (next !== "spliceai" && next !== "pangolin") return
+    activeRequest.current?.abort()
+    activeRequest.current = null
+    setModel(next)
+    setResult(null)
+    setLoading(false)
+  }
 
   // Parse variant to validate format
   const validateVariant = (v: string): boolean => {
@@ -143,33 +166,50 @@ export function SpliceAI() {
       return
     }
 
+    activeRequest.current?.abort()
+    const controller = new AbortController()
+    activeRequest.current = controller
     setLoading(true)
+    setResult(null)
 
     try {
-      const params = new URLSearchParams({
+      const request: PredictionRequest = {
         model,
         hg: hgVersion,
         variant: trimmedVariant,
         distance,
         mask,
-      })
+      }
 
-      const response = await fetch(`${API_PROXY}?${params.toString()}`)
+      const response = await fetch(API_PROXY, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+        signal: controller.signal,
+      })
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({ error: response.statusText }))
         throw new Error(errorData.error || `HTTP ${response.status}: ${response.statusText}`)
       }
 
-      const data = (await response.json()) as PredictionResponse
-      setResult({ success: true, data })
+      const data: unknown = await response.json()
+      if (controller.signal.aborted) return
+      const prediction = request.model === "spliceai"
+        ? { model: request.model, data: data as SpliceAiModelResponse }
+        : { model: request.model, data: data as PangolinResponse }
+      setResult({ success: true, request, prediction })
     } catch (error) {
+      if (controller.signal.aborted) return
       setResult({
         success: false,
         error: error instanceof Error ? error.message : "Unknown error",
       })
     } finally {
-      setLoading(false)
+      if (activeRequest.current === controller) {
+        activeRequest.current = null
+        setLoading(false)
+      }
     }
   }
 
@@ -184,8 +224,14 @@ export function SpliceAI() {
     }
   }
 
+  const formatScore = (value: unknown, digits: number) => {
+    const score = numericScore(value)
+    return Number.isFinite(score) ? score.toFixed(digits) : t("common.noData")
+  }
+
   // Get score interpretation
   const getScoreInterpretation = (score: number): { label: string; color: string } => {
+    if (!Number.isFinite(score)) return { label: t("common.noData"), color: "bg-muted text-muted-foreground" }
     if (score >= 0.5) return { label: t("tools.spliceai.veryHigh"), color: "bg-red-500" }
     if (score >= 0.3) return { label: t("tools.spliceai.high"), color: "bg-orange-500" }
     if (score >= 0.1) return { label: t("tools.spliceai.medium"), color: "bg-yellow-500" }
@@ -230,8 +276,8 @@ export function SpliceAI() {
             <ScrollArea className="h-[400px]">
               <div className="space-y-4 pr-4">
                 {scores.map((scoreData: PangolinScore, idx: number) => {
-                  const dsSg = parseFloat(scoreData.DS_SG)
-                  const dsSl = parseFloat(scoreData.DS_SL)
+                  const dsSg = numericScore(scoreData.DS_SG)
+                  const dsSl = numericScore(scoreData.DS_SL)
                   const maxScore = Math.max(dsSg, dsSl, Math.abs(dsSl))
                   const isPrimary = scoreData.t_priority === "MS"
 
@@ -279,7 +325,7 @@ export function SpliceAI() {
                               <div className="text-xs text-muted-foreground mb-1">
                                 {t("tools.spliceai.spliceGain")} (DS_SG)
                               </div>
-                              <div className="text-xl font-bold">{dsSg.toFixed(3)}</div>
+                              <div className="text-xl font-bold">{formatScore(dsSg, 3)}</div>
                               <div className={`mt-1 px-2 py-0.5 rounded text-xs text-white ${getScoreInterpretation(dsSg).color}`}>
                                 {getScoreInterpretation(dsSg).label}
                               </div>
@@ -290,7 +336,7 @@ export function SpliceAI() {
                               <div className="text-xs text-muted-foreground mb-1">
                                 {t("tools.spliceai.spliceLoss")} (DS_SL)
                               </div>
-                              <div className="text-xl font-bold">{dsSl.toFixed(3)}</div>
+                              <div className="text-xl font-bold">{formatScore(dsSl, 3)}</div>
                               <div className={`mt-1 px-2 py-0.5 rounded text-xs text-white ${getScoreInterpretation(Math.abs(dsSl)).color}`}>
                                 {getScoreInterpretation(Math.abs(dsSl)).label}
                               </div>
@@ -326,8 +372,8 @@ export function SpliceAI() {
                   <div key={idx} className="flex items-center justify-between bg-muted/20 p-2 rounded text-sm">
                     <span className="font-mono font-semibold">pos: {score.pos}</span>
                     <div className="flex gap-3 text-xs">
-                      <span><span className="text-muted-foreground">SL:</span> REF={parseFloat(score.SL_REF).toFixed(2)}, ALT={parseFloat(score.SL_ALT).toFixed(2)}</span>
-                      <span><span className="text-muted-foreground">SG:</span> REF={parseFloat(score.SG_REF).toFixed(2)}, ALT={parseFloat(score.SG_ALT).toFixed(2)}</span>
+                      <span><span className="text-muted-foreground">SL:</span> REF={formatScore(score.SL_REF, 2)}, ALT={formatScore(score.SL_ALT, 2)}</span>
+                      <span><span className="text-muted-foreground">SG:</span> REF={formatScore(score.SG_REF, 2)}, ALT={formatScore(score.SG_ALT, 2)}</span>
                     </div>
                   </div>
                 ))}
@@ -397,7 +443,7 @@ export function SpliceAI() {
                 </div>
                 <div>
                   <span className="text-muted-foreground">{t("tools.spliceai.maxDeltaScore")}: </span>
-                  <span className="font-mono font-semibold">{sai10kPredictions.aberration.max_delta_score.toFixed(3)}</span>
+                  <span className="font-mono font-semibold">{formatScore(sai10kPredictions.aberration.max_delta_score, 3)}</span>
                 </div>
                 <div>
                   <span className="text-muted-foreground">{t("tools.spliceai.regionType")}: </span>
@@ -466,9 +512,9 @@ export function SpliceAI() {
                         <div className="text-xs text-muted-foreground mb-1">
                           {t("tools.spliceai.acceptorGain")} (DS_AG)
                         </div>
-                        <div className="text-xl font-bold">{parseFloat(primaryTranscript.DS_AG).toFixed(3)}</div>
-                        <div className={`mt-1 px-2 py-0.5 rounded text-xs text-white ${getScoreInterpretation(parseFloat(primaryTranscript.DS_AG)).color}`}>
-                          {getScoreInterpretation(parseFloat(primaryTranscript.DS_AG)).label}
+                        <div className="text-xl font-bold">{formatScore(primaryTranscript.DS_AG, 3)}</div>
+                        <div className={`mt-1 px-2 py-0.5 rounded text-xs text-white ${getScoreInterpretation(numericScore(primaryTranscript.DS_AG)).color}`}>
+                          {getScoreInterpretation(numericScore(primaryTranscript.DS_AG)).label}
                         </div>
                         <div className="text-xs text-muted-foreground mt-1">
                           {t("tools.spliceai.pos")}: {primaryTranscript.DP_AG}
@@ -482,9 +528,9 @@ export function SpliceAI() {
                         <div className="text-xs text-muted-foreground mb-1">
                           {t("tools.spliceai.acceptorLoss")} (DS_AL)
                         </div>
-                        <div className="text-xl font-bold">{parseFloat(primaryTranscript.DS_AL).toFixed(3)}</div>
-                        <div className={`mt-1 px-2 py-0.5 rounded text-xs text-white ${getScoreInterpretation(parseFloat(primaryTranscript.DS_AL)).color}`}>
-                          {getScoreInterpretation(parseFloat(primaryTranscript.DS_AL)).label}
+                        <div className="text-xl font-bold">{formatScore(primaryTranscript.DS_AL, 3)}</div>
+                        <div className={`mt-1 px-2 py-0.5 rounded text-xs text-white ${getScoreInterpretation(numericScore(primaryTranscript.DS_AL)).color}`}>
+                          {getScoreInterpretation(numericScore(primaryTranscript.DS_AL)).label}
                         </div>
                         <div className="text-xs text-muted-foreground mt-1">
                           {t("tools.spliceai.pos")}: {primaryTranscript.DP_AL}
@@ -498,9 +544,9 @@ export function SpliceAI() {
                         <div className="text-xs text-muted-foreground mb-1">
                           {t("tools.spliceai.donorGain")} (DS_DG)
                         </div>
-                        <div className="text-xl font-bold">{parseFloat(primaryTranscript.DS_DG).toFixed(3)}</div>
-                        <div className={`mt-1 px-2 py-0.5 rounded text-xs text-white ${getScoreInterpretation(parseFloat(primaryTranscript.DS_DG)).color}`}>
-                          {getScoreInterpretation(parseFloat(primaryTranscript.DS_DG)).label}
+                        <div className="text-xl font-bold">{formatScore(primaryTranscript.DS_DG, 3)}</div>
+                        <div className={`mt-1 px-2 py-0.5 rounded text-xs text-white ${getScoreInterpretation(numericScore(primaryTranscript.DS_DG)).color}`}>
+                          {getScoreInterpretation(numericScore(primaryTranscript.DS_DG)).label}
                         </div>
                         <div className="text-xs text-muted-foreground mt-1">
                           {t("tools.spliceai.pos")}: {primaryTranscript.DP_DG}
@@ -514,9 +560,9 @@ export function SpliceAI() {
                         <div className="text-xs text-muted-foreground mb-1">
                           {t("tools.spliceai.donorLoss")} (DS_DL)
                         </div>
-                        <div className="text-xl font-bold">{parseFloat(primaryTranscript.DS_DL).toFixed(3)}</div>
-                        <div className={`mt-1 px-2 py-0.5 rounded text-xs text-white ${getScoreInterpretation(parseFloat(primaryTranscript.DS_DL)).color}`}>
-                          {getScoreInterpretation(parseFloat(primaryTranscript.DS_DL)).label}
+                        <div className="text-xl font-bold">{formatScore(primaryTranscript.DS_DL, 3)}</div>
+                        <div className={`mt-1 px-2 py-0.5 rounded text-xs text-white ${getScoreInterpretation(numericScore(primaryTranscript.DS_DL)).color}`}>
+                          {getScoreInterpretation(numericScore(primaryTranscript.DS_DL)).label}
                         </div>
                         <div className="text-xs text-muted-foreground mt-1">
                           {t("tools.spliceai.pos")}: {primaryTranscript.DP_DL}
@@ -569,10 +615,10 @@ export function SpliceAI() {
                             <span className="text-xs text-muted-foreground">{scoreData.g_name}</span>
                           </div>
                           <div className="flex gap-4 text-xs">
-                            <span>AG: {parseFloat(scoreData.DS_AG).toFixed(2)}</span>
-                            <span>AL: {parseFloat(scoreData.DS_AL).toFixed(2)}</span>
-                            <span>DG: {parseFloat(scoreData.DS_DG).toFixed(2)}</span>
-                            <span>DL: {parseFloat(scoreData.DS_DL).toFixed(2)}</span>
+                            <span>AG: {formatScore(scoreData.DS_AG, 2)}</span>
+                            <span>AL: {formatScore(scoreData.DS_AL, 2)}</span>
+                            <span>DG: {formatScore(scoreData.DS_DG, 2)}</span>
+                            <span>DL: {formatScore(scoreData.DS_DL, 2)}</span>
                           </div>
                         </CardContent>
                       </Card>
@@ -601,10 +647,10 @@ export function SpliceAI() {
                   <div key={idx} className="flex items-center justify-between bg-muted/20 p-2 rounded text-sm">
                     <span className="font-mono font-semibold">pos: {score.pos}</span>
                     <div className="flex gap-3 text-xs">
-                      <span><span className="text-muted-foreground">RA:</span> {parseFloat(score.RA).toFixed(3)}</span>
-                      <span><span className="text-muted-foreground">AA:</span> {parseFloat(score.AA).toFixed(3)}</span>
-                      <span><span className="text-muted-foreground">RD:</span> {parseFloat(score.RD).toFixed(3)}</span>
-                      <span><span className="text-muted-foreground">AD:</span> {parseFloat(score.AD).toFixed(3)}</span>
+                      <span><span className="text-muted-foreground">RA:</span> {formatScore(score.RA, 3)}</span>
+                      <span><span className="text-muted-foreground">AA:</span> {formatScore(score.AA, 3)}</span>
+                      <span><span className="text-muted-foreground">RD:</span> {formatScore(score.RD, 3)}</span>
+                      <span><span className="text-muted-foreground">AD:</span> {formatScore(score.AD, 3)}</span>
                     </div>
                   </div>
                 ))}
@@ -695,7 +741,7 @@ export function SpliceAI() {
           {/* Model Selection */}
           <div className="space-y-2">
             <Label className="text-base font-semibold">{t("tools.spliceai.selectModel")}</Label>
-            <Tabs value={model} onValueChange={setModel} className="w-full">
+            <Tabs value={model} onValueChange={changeModel} className="w-full">
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="spliceai">SpliceAI</TabsTrigger>
                 <TabsTrigger value="pangolin">Pangolin</TabsTrigger>
@@ -788,6 +834,7 @@ export function SpliceAI() {
             </div>
           </div>
 
+          <p className="text-sm text-muted-foreground">{t("tools.spliceai.privacyNotice")}</p>
           {/* Submit Button */}
           <Button
             onClick={handleSubmit}
@@ -809,9 +856,9 @@ export function SpliceAI() {
               ) : (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <Label className="text-base font-semibold">{t("tools.spliceai.result")}</Label>
+                    <Label className="text-base font-semibold">{t("tools.spliceai.result")} · {result.request.model === "spliceai" ? "SpliceAI" : "Pangolin"}</Label>
                     <Button
-                      onClick={() => handleCopy(JSON.stringify(result.data, null, 2))}
+                      onClick={() => handleCopy(JSON.stringify(result.prediction.data, null, 2))}
                       variant="ghost"
                       size="sm"
                       className="h-8"
@@ -822,11 +869,9 @@ export function SpliceAI() {
                   </div>
                   <Card>
                     <CardContent className="pt-6">
-                      {result.data
-                        ? (model === "spliceai"
-                            ? renderSpliceAIResult(result.data as SpliceAiModelResponse)
-                            : renderPangolinResult(result.data as PangolinResponse))
-                        : null}
+                      {result.prediction.model === "spliceai"
+                        ? renderSpliceAIResult({ ...result.prediction.data, ...result.request })
+                        : renderPangolinResult({ ...result.prediction.data, ...result.request })}
                     </CardContent>
                   </Card>
                 </div>
