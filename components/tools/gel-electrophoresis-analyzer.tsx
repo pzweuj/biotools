@@ -1,5 +1,5 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { useMemo, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -152,14 +152,6 @@ export function GelElectrophoresisAnalyzer() {
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>
-          {t("tools.gel-electrophoresis.name", "Gel Electrophoresis Analyzer")}
-        </ToolPageTitle>
-        <ToolPageDescription>
-          {t("tools.gel-electrophoresis.description", "Molecular weight standard curve, band size estimation, and concentration quantification")}
-        </ToolPageDescription>
-      </ToolPageHeader>
       <ToolPageContent>
         <Tabs defaultValue="standard" className="w-full">
           <TabsList className="grid w-full grid-cols-3">
@@ -191,7 +183,7 @@ export function GelElectrophoresisAnalyzer() {
                   <div>
                     <Label className="">{t("tools.gel-electrophoresis.gelType", "Gel Type")}</Label>
                     <Select value={gelType} onValueChange={(value) => setGelType(value as 'dna' | 'protein')}>
-                      <SelectTrigger className="">
+                      <SelectTrigger aria-label={t("tools.gel-electrophoresis.gelType", "Gel Type")} className="">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -206,7 +198,7 @@ export function GelElectrophoresisAnalyzer() {
                       setSelectedMarker(value)
                       if (value) selectPresetMarker(value)
                     }}>
-                      <SelectTrigger className="">
+                      <SelectTrigger aria-label={t("tools.gel-electrophoresis.presetMarker", "Preset Marker")} className="">
                         <SelectValue placeholder={t("tools.gel-electrophoresis.selectMarker", "Select marker...")} />
                       </SelectTrigger>
                       <SelectContent>
@@ -225,7 +217,7 @@ export function GelElectrophoresisAnalyzer() {
                     {t("tools.gel-electrophoresis.standardData", "Standard Data")} 
                     ({gelType === 'dna' ? 'bp' : 'kDa'}, {t("tools.gel-electrophoresis.distance", "Distance (mm)")})
                   </Label>
-                  <Textarea
+                  <Textarea aria-label={t("tools.gel-electrophoresis.standardData", "Standard Data")}
                     placeholder={gelType === 'dna' 
                       ? t("tools.gel-electrophoresis.dnaPlaceholder", "10000\t15\n5000\t25\n3000\t35\n1000\t50\n500\t65")
                       : t("tools.gel-electrophoresis.proteinPlaceholder", "116\t20\n97\t25\n66\t35\n45\t45\n31\t55")
@@ -292,7 +284,7 @@ export function GelElectrophoresisAnalyzer() {
                     <div key={band.id} className="grid grid-cols-1 md:grid-cols-4 gap-3 p-3 border rounded-lg">
                       <div>
                         <Label className="text-xs">{t("tools.gel-electrophoresis.bandName", "Band Name")}</Label>
-                        <Input
+                        <Input aria-label={t("tools.gel-electrophoresis.bandName", "Band Name")}
                           value={band.name}
                           onChange={(e) => updateUnknownBand(band.id, 'name', e.target.value)}
                           className="font-mono"
@@ -300,7 +292,7 @@ export function GelElectrophoresisAnalyzer() {
                       </div>
                       <div>
                         <Label className="text-xs">{t("tools.gel-electrophoresis.distance", "Distance (mm)")}</Label>
-                        <Input
+                        <Input aria-label={t("tools.gel-electrophoresis.distance", "Distance (mm)")}
                           type="number"
                           value={band.distance}
                           onChange={(e) => updateUnknownBand(band.id, 'distance', parseFloat(e.target.value) || 0)}
@@ -310,7 +302,7 @@ export function GelElectrophoresisAnalyzer() {
                       </div>
                       <div>
                         <Label className="text-xs">{t("tools.gel-electrophoresis.intensity", "Intensity (optional)")}</Label>
-                        <Input
+                        <Input aria-label={t("tools.gel-electrophoresis.intensity", "Intensity (optional)")}
                           type="number"
                           value={band.intensity || ''}
                           onChange={(e) => {
@@ -385,7 +377,7 @@ export function GelElectrophoresisAnalyzer() {
                     {t("tools.gel-electrophoresis.intensityData", "Intensity Data")} 
                     ({t("tools.gel-electrophoresis.concentration", "Concentration")}, {t("tools.gel-electrophoresis.intensity", "Intensity")})
                   </Label>
-                  <Textarea
+                  <Textarea aria-label={t("tools.gel-electrophoresis.intensityData", "Intensity Data")}
                     placeholder={t("tools.gel-electrophoresis.intensityPlaceholder", "100\t5000\n200\t10000\n300\t15000\n400\t20000\n500\t25000")}
                     value={intensityStandards}
                     onChange={(e) => setIntensityStandards(e.target.value)}

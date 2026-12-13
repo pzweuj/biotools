@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { guardRequest, MAX_RESPONSE_BYTES } from "@/lib/proxy-request"
 import * as mutalyzer from "./mutalyzer/route"
 import * as spliceai from "./spliceai/route"
 import * as transvar from "./transvar/route"
@@ -20,6 +21,7 @@ function request(body: BodyInit, type = "application/json") {
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
   vi.restoreAllMocks()
 })
 
@@ -94,4 +96,38 @@ it("builds Mutalyzer extraction requests from structured fields", async () => {
   expect(url.origin).toBe("https://mutalyzer.nl")
   expect(url.pathname).toBe("/api/description_extract/")
   expect(Object.fromEntries(url.searchParams)).toEqual({ reference: "ACGT", observed: "AGGT" })
+})
+
+it("blocks cross-site use before contacting an upstream", async () => {
+  const upstream = vi.fn()
+  vi.stubGlobal("fetch", upstream)
+  const req = request(JSON.stringify(routes[0].payload))
+  req.headers.set("sec-fetch-site", "cross-site")
+  const response = await mutalyzer.POST(req)
+  expect(response.status).toBe(403)
+  expect(upstream).not.toHaveBeenCalled()
+})
+
+it("limits bursts and refills a trusted client's quota", () => {
+  vi.stubEnv("BIOTOOLS_TRUSTED_CLIENT_HEADER", "x-test-client")
+  const req = request("{}")
+  req.headers.set("x-test-client", "synthetic-client")
+  for (let i = 0; i < 60; i++) guardRequest(req, 0)
+  expect(() => guardRequest(req, 1)).toThrow("Too many requests")
+  expect(() => guardRequest(req, 1001)).not.toThrow()
+})
+
+it("rejects oversized upstream responses with and without Content-Length", async () => {
+  const upstream = vi.fn()
+  vi.stubGlobal("fetch", upstream)
+  vi.spyOn(console, "error").mockImplementation(() => {})
+  for (const response of [
+    new Response("{}", { headers: { "Content-Length": String(MAX_RESPONSE_BYTES + 1) } }),
+    new Response(new Uint8Array(MAX_RESPONSE_BYTES + 1)),
+  ]) {
+    upstream.mockResolvedValueOnce(response)
+    const result = await mutalyzer.POST(request(JSON.stringify(routes[0].payload)))
+    expect(result.status).toBe(502)
+    expect(result.headers.get("Cache-Control")).toBe("no-store")
+  }
 })

@@ -12,7 +12,7 @@ Local tools run in your browser. Mutalyzer, SpliceAI/Pangolin, and TransVar send
 
 ### Requirements
 - Node.js 20.9 or higher
-- pnpm (recommended) or npm
+- pnpm 10.7 (same as CI)
 
 ### Install Dependencies
 ```bash
@@ -31,6 +31,14 @@ Open [http://localhost:3000](http://localhost:3000) in your browser to view the 
 pnpm build
 pnpm start
 ```
+
+### Production checks for 2.5.0
+
+Chinese and English directories are available at `/` and `/en`. Switching languages within a tool keeps its current input. Subsequent navigation uses localized URLs.
+
+After `pnpm build`, run `pnpm check:seo`, `pnpm check:size` and `pnpm check:browser`. Browser checks use an isolated local profile and require Python 3.10+, `websocket-client` and Chrome, Chromium or Edge. Set `BROWSER_BIN` to override the executable.
+
+The proxy enforces an 8 MiB upstream response limit and a per-instance token bucket. Configure `BIOTOOLS_TRUSTED_CLIENT_HEADER` only behind a trusted edge that overwrites this header with an anonymous client identifier. See [release notes](./CHANGELOG.md) for limits and offline behavior.
 
 ## 🛠️ Tech Stack
 

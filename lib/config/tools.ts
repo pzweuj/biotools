@@ -22,5 +22,5 @@ export const getToolCategories = (): ToolCategory[] =>
 export const getToolById = (id: string) => {
   const meta = ALL_TOOL_META.find((t) => t.id === id)
   if (!meta) return null
-  return { ...meta, component: TOOL_LOADERS[id] }
+  return { ...meta, component: TOOL_LOADERS[meta.id] }
 }

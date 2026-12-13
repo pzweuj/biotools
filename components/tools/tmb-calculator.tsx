@@ -1,6 +1,6 @@
 'use client';
 
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { useState, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -117,10 +117,6 @@ export function TmbCalculator() {
   return (
     <ToolPage>
 
-        <ToolPageHeader>
-          <ToolPageTitle>{t('tools.tmbCalculator.name')}</ToolPageTitle>
-          <ToolPageDescription>{t('tools.tmbCalculator.description')}</ToolPageDescription>
-        </ToolPageHeader>
         <ToolPageContent>
           {/* Input Section */}
           <div className="space-y-4">
@@ -164,7 +160,7 @@ export function TmbCalculator() {
                 {t('tools.tmbCalculator.cancerType')}
               </Label>
               <Select value={selectedCancerType} onValueChange={setSelectedCancerType}>
-                <SelectTrigger className="border-2 bg-muted/30">
+                <SelectTrigger aria-label={t('tools.tmbCalculator.cancerType')} className="border-2 bg-muted/30">
                   <SelectValue placeholder={t('tools.tmbCalculator.selectCancerType')} />
                 </SelectTrigger>
                 <SelectContent>

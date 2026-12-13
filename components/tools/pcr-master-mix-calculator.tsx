@@ -1,5 +1,5 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { useState, useMemo } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -94,15 +94,6 @@ export function PcrMasterMixCalculator() {
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>
-          <Beaker className="w-5 h-5" />
-          {t("tools.pcr-master-mix.name", "PCR Master Mix Calculator")}
-        </ToolPageTitle>
-        <ToolPageDescription>
-          {t("tools.pcr-master-mix.description", "Calculate volumes for PCR master mix preparation - supports standard PCR, qPCR, and custom protocols")}
-        </ToolPageDescription>
-      </ToolPageHeader>
       <ToolPageContent>
         {/* 使用说明 */}
         <Alert>
@@ -130,7 +121,7 @@ export function PcrMasterMixCalculator() {
             <div className="space-y-2">
               <Label className="">{t("tools.pcr-master-mix.preset", "Preset Protocol")}</Label>
               <Select value={preset} onValueChange={setPreset}>
-                <SelectTrigger className="">
+                <SelectTrigger aria-label={t("tools.pcr-master-mix.preset", "Preset Protocol")} className="">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

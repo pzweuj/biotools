@@ -1,7 +1,9 @@
 "use client"
+import { ToolActions } from "@/components/tool-actions"
+import { usePagination } from "@/components/tool-pagination"
 
-import { useMemo, useState } from "react"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { memo, useMemo, useState } from "react"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 import { useToolStorage } from "@/hooks/use-tool-storage"
 import { TryExample } from "@/components/try-example"
 import { ResultActions } from "@/components/result-actions"
@@ -105,21 +107,23 @@ function buildLineHighlights(matches: SequenceMatch[]): LineHighlight[][] {
   return byLine
 }
 
-function SequenceViewer({ sequence, matches }: { sequence: string; matches: SequenceMatch[] }) {
+const SequenceViewer = memo(function SequenceViewer({ sequence, matches }: { sequence: string; matches: SequenceMatch[] }) {
   const { t } = useI18n()
   const lines = useMemo(() => buildLines(sequence), [sequence])
+  const page = usePagination(lines)
   const highlights = useMemo(() => buildLineHighlights(matches), [matches])
 
   return (
     <div className="overflow-x-auto rounded-lg border bg-card">
+      {page.controls}
       <div className="min-w-max p-3 font-mono text-xs leading-6">
-        {lines.map((line, lineIndex) => (
+        {page.items.map((line, lineIndex) => (
           <div key={line.start} className="flex">
             <span className="w-20 shrink-0 select-none pr-3 text-right text-muted-foreground">
               {line.start + 1}
             </span>
             <div className="relative whitespace-pre">
-              {(highlights[lineIndex] ?? []).map((highlight, index) => (
+              {(highlights[lineIndex + page.offset] ?? []).map((highlight, index) => (
                 <span
                   key={index}
                   aria-hidden="true"
@@ -139,7 +143,7 @@ function SequenceViewer({ sequence, matches }: { sequence: string; matches: Sequ
       </div>
     </div>
   )
-}
+})
 
 export function SequenceFinder() {
   const { t } = useI18n()
@@ -251,12 +255,11 @@ export function SequenceFinder() {
     [outcome],
   )
 
+  const records = usePagination(outcome?.records ?? [], 10)
+  const rows = usePagination(tableRows)
+
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>{t("tools.sequence-finder.name")}</ToolPageTitle>
-        <ToolPageDescription>{t("tools.sequence-finder.description")}</ToolPageDescription>
-      </ToolPageHeader>
       <ToolPageContent>
         <div className="space-y-2">
           <Label htmlFor="sequence-finder-fasta">{t("tools.sequence-finder.fastaLabel")}</Label>
@@ -293,14 +296,14 @@ export function SequenceFinder() {
           </div>
         </div>
 
-        <div className="flex gap-2">
+        <ToolActions>
           <Button onClick={runSearch} className="flex-1" disabled={!fasta.trim() || !query.trim()}>
             {t("tools.sequence-finder.search")}
           </Button>
           <Button onClick={clearAll} variant="outline">
             {t("common.clear")}
           </Button>
-        </div>
+        </ToolActions>
 
         <TryExample
           example={{
@@ -370,7 +373,9 @@ export function SequenceFinder() {
             )}
 
             <div className="space-y-6">
-              {outcome.records.map((record, recordIndex) => {
+              {records.controls}
+              {records.items.map((record, localIndex) => {
+                const recordIndex = localIndex + records.offset
                 const label = recordLabel(record, recordIndex, t)
                 return (
                   <div key={recordIndex} className="space-y-2">
@@ -406,6 +411,7 @@ export function SequenceFinder() {
                 <div className="font-mono text-sm font-medium">
                   {t("tools.sequence-finder.matchTable")}
                 </div>
+                {rows.controls}
                 <div className="overflow-x-auto rounded-lg border">
                   <Table>
                     <TableHeader>
@@ -432,16 +438,16 @@ export function SequenceFinder() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {tableRows.map((row, index) => (
+                      {rows.items.map((row, index) => (
                         <TableRow key={index} className="transition-colors hover:bg-muted/50">
                           <TableCell className="text-center font-mono text-muted-foreground">
-                            {index + 1}
+                            {rows.offset + index + 1}
                           </TableCell>
                           <TableCell className="break-all font-mono text-xs">{row.record}</TableCell>
                           <TableCell>
                             <Badge
                               variant="outline"
-                              className={"font-mono text-xs " + MATCH_BADGE_CLASSES[tableRowTypes[index]]}
+                              className={"font-mono text-xs " + MATCH_BADGE_CLASSES[tableRowTypes[index + rows.offset]]}
                             >
                               {row.type}
                             </Badge>

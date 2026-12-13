@@ -1,5 +1,8 @@
 export const zh = {
   common: {
+    organism: "物种",
+    unit: "单位",
+    copyFailed: "复制失败，请检查剪贴板权限或手动复制。",
     loading: "加载中...",
     error: "错误",
     success: "成功",
@@ -897,6 +900,8 @@ export const zh = {
       },
     },
     "aa-converter": {
+      input: "输入",
+      output: "输出",
       name: "氨基酸缩写转换",
       description: "批量转换pHGVS格式的氨基酸缩写，支持三字母与单字母互转（如p.Leu858Arg ↔ p.L858R）",
       conversionMode: "转换方向",

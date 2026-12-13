@@ -1,5 +1,5 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { useMemo, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -176,14 +176,6 @@ export function CellCultureCalculator() {
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>
-          {t("tools.cell-culture-calculator.name", "Cell Culture Calculator")}
-        </ToolPageTitle>
-        <ToolPageDescription>
-          {t("tools.cell-culture-calculator.description", "Cell density calculation, passage dilution ratios, media preparation, and viability statistics")}
-        </ToolPageDescription>
-      </ToolPageHeader>
       <ToolPageContent>
         <Tabs defaultValue="density" className="w-full">
           <TabsList className="grid w-full grid-cols-4">
@@ -220,7 +212,7 @@ export function CellCultureCalculator() {
                     <div>
                       <Label className="">{t("tools.cell-culture-calculator.chamberType", "Chamber Type")}</Label>
                       <Select value={chamberType} onValueChange={setChamberType}>
-                        <SelectTrigger className="">
+                        <SelectTrigger aria-label={t("tools.cell-culture-calculator.chamberType", "Chamber Type")} className="">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -232,7 +224,7 @@ export function CellCultureCalculator() {
 
                     <div>
                       <Label className="">{t("tools.cell-culture-calculator.cellCount", "Cell Count")}</Label>
-                      <Input
+                      <Input aria-label={t("tools.cell-culture-calculator.cellCount", "Cell Count")}
                         type="number"
                         value={cellCount}
                         onChange={(e) => setCellCount(e.target.value)}
@@ -243,7 +235,7 @@ export function CellCultureCalculator() {
 
                     <div>
                       <Label className="">{t("tools.cell-culture-calculator.squaresCounted", "Squares Counted")}</Label>
-                      <Input
+                      <Input aria-label={t("tools.cell-culture-calculator.squaresCounted", "Squares Counted")}
                         type="number"
                         value={squaresCounted}
                         onChange={(e) => setSquaresCounted(e.target.value)}
@@ -254,7 +246,7 @@ export function CellCultureCalculator() {
 
                     <div>
                       <Label className="">{t("tools.cell-culture-calculator.dilutionFactor", "Dilution Factor")}</Label>
-                      <Input
+                      <Input aria-label={t("tools.cell-culture-calculator.dilutionFactor", "Dilution Factor")}
                         type="number"
                         value={dilutionFactor}
                         onChange={(e) => setDilutionFactor(e.target.value)}
@@ -309,7 +301,7 @@ export function CellCultureCalculator() {
                     <div>
                       <Label className="">{t("tools.cell-culture-calculator.cellLine", "Cell Line")}</Label>
                       <Select value={selectedCellLine} onValueChange={setSelectedCellLine}>
-                        <SelectTrigger className="">
+                        <SelectTrigger aria-label={t("tools.cell-culture-calculator.cellLine", "Cell Line")} className="">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -324,7 +316,7 @@ export function CellCultureCalculator() {
 
                     <div>
                       <Label className="">{t("tools.cell-culture-calculator.currentDensity", "Current Density (cells/cm²)")}</Label>
-                      <Input
+                      <Input aria-label={t("tools.cell-culture-calculator.currentDensity", "Current Density (cells/cm²)")}
                         type="number"
                         value={currentDensity}
                         onChange={(e) => setCurrentDensity(e.target.value)}
@@ -335,7 +327,7 @@ export function CellCultureCalculator() {
 
                     <div>
                       <Label className="">{t("tools.cell-culture-calculator.targetDensity", "Target Density (cells/cm²)")}</Label>
-                      <Input
+                      <Input aria-label={t("tools.cell-culture-calculator.targetDensity", "Target Density (cells/cm²)")}
                         type="number"
                         value={targetDensity}
                         onChange={(e) => setTargetDensity(e.target.value)}
@@ -347,7 +339,7 @@ export function CellCultureCalculator() {
                     <div className="grid grid-cols-2 gap-2">
                       <div>
                         <Label className="text-xs">{t("tools.cell-culture-calculator.currentFlask", "Current Flask (cm²)")}</Label>
-                        <Input
+                        <Input aria-label={t("tools.cell-culture-calculator.currentFlask", "Current Flask (cm²)")}
                           type="number"
                           value={flaskArea}
                           onChange={(e) => setFlaskArea(e.target.value)}
@@ -357,7 +349,7 @@ export function CellCultureCalculator() {
                       </div>
                       <div>
                         <Label className="text-xs">{t("tools.cell-culture-calculator.newFlask", "New Flask (cm²)")}</Label>
-                        <Input
+                        <Input aria-label={t("tools.cell-culture-calculator.newFlask", "New Flask (cm²)")}
                           type="number"
                           value={newFlaskArea}
                           onChange={(e) => setNewFlaskArea(e.target.value)}
@@ -419,7 +411,7 @@ export function CellCultureCalculator() {
               <CardContent className="space-y-4">
                 <div>
                   <Label className="">{t("tools.cell-culture-calculator.totalVolume", "Total Volume (mL)")}</Label>
-                  <Input
+                  <Input aria-label={t("tools.cell-culture-calculator.totalVolume", "Total Volume (mL)")}
                     type="number"
                     value={mediaVolume}
                     onChange={(e) => setMediaVolume(e.target.value)}
@@ -491,7 +483,7 @@ export function CellCultureCalculator() {
                   <div className="space-y-3">
                     <div>
                       <Label className="">{t("tools.cell-culture-calculator.liveCells", "Live Cells")}</Label>
-                      <Input
+                      <Input aria-label={t("tools.cell-culture-calculator.liveCells", "Live Cells")}
                         type="number"
                         value={liveCells}
                         onChange={(e) => setLiveCells(e.target.value)}
@@ -502,7 +494,7 @@ export function CellCultureCalculator() {
 
                     <div>
                       <Label className="">{t("tools.cell-culture-calculator.deadCells", "Dead Cells (optional)")}</Label>
-                      <Input
+                      <Input aria-label={t("tools.cell-culture-calculator.deadCells", "Dead Cells (optional)")}
                         type="number"
                         value={deadCells}
                         onChange={(e) => setDeadCells(e.target.value)}
@@ -513,7 +505,7 @@ export function CellCultureCalculator() {
 
                     <div>
                       <Label className="">{t("tools.cell-culture-calculator.totalCells", "Total Cells (optional)")}</Label>
-                      <Input
+                      <Input aria-label={t("tools.cell-culture-calculator.totalCells", "Total Cells (optional)")}
                         type="number"
                         value={totalCellsViability}
                         onChange={(e) => setTotalCellsViability(e.target.value)}

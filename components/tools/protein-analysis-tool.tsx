@@ -1,5 +1,5 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { useMemo, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -106,14 +106,6 @@ export function ProteinAnalysisTool() {
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>
-          {t("tools.protein-analysis.name", "Protein Analysis Tool")}
-        </ToolPageTitle>
-        <ToolPageDescription>
-          {t("tools.protein-analysis.description", "Calculate molecular weight, isoelectric point (pI), hydrophobicity, and amino acid composition")}
-        </ToolPageDescription>
-      </ToolPageHeader>
       <ToolPageContent>
         {/* 序列输入 */}
         <Card className="border-2 border-dashed border-border/50">

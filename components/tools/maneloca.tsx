@@ -1,5 +1,5 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -23,33 +23,11 @@ export function ManeLoca() {
     <ToolPage>
       <div className="mx-auto w-full max-w-4xl space-y-8">
 
-          <ToolPageHeader className="text-center space-y-4">
-            <div className="flex items-center justify-center">
-              <img 
-                src="https://github.com/pzweuj/ManeLoca/raw/refs/heads/main/src/app/icon.ico" 
-                alt="ManeLoca Icon"
-                className="w-16 h-16 mr-4"
-                onError={(e) => {
-                  // Fallback to a simple icon if the image fails to load
-                  e.currentTarget.style.display = 'none'
-                }}
-              />
-              <div>
-                <ToolPageTitle>
-                  ManeLoca
-                </ToolPageTitle>
-                <ToolPageDescription>
-                  {t("tools.maneloca.subtitle", "MANE Select Transcript Position Finder")}
-                </ToolPageDescription>
-              </div>
-            </div>
-            
-            <div className="flex items-center justify-center gap-2">
+          <div className="flex items-center justify-center gap-2">
               <Badge variant="secondary" className="">React</Badge>
               <Badge variant="outline" className="">MANE Select</Badge>
               <Badge variant="outline" className="">Genomics</Badge>
             </div>
-          </ToolPageHeader>
 
           <ToolPageContent className="space-y-6">
             {/* Project Description */}
@@ -119,7 +97,7 @@ export function ManeLoca() {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex items-center justify-center gap-4 pt-4">
+            <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
               <Button 
                 onClick={handleVisitSite}
                 className="bg-primary hover:bg-primary/90 text-primary-foreground"

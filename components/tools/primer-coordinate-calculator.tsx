@@ -1,5 +1,5 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 // 引物坐标计算：输入 FASTA 模板 + 基因组起始坐标 + F/R 引物，
 // 输出 F/R 引物在基因组上的起始/终止坐标（含链向、5'/3' 端、扩增子跨度）。
@@ -277,14 +277,6 @@ export function PrimerCoordinateCalculator() {
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>
-          {t("tools.primer-coordinate-calculator.name")}
-        </ToolPageTitle>
-        <ToolPageDescription>
-          {t("tools.primer-coordinate-calculator.description")}
-        </ToolPageDescription>
-      </ToolPageHeader>
       <ToolPageContent>
         {/* 模板序列 */}
         <div className="space-y-2">

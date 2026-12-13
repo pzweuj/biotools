@@ -1,5 +1,5 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -18,7 +18,6 @@ import {
   calculatePcrProducts,
   normalizeSequence,
   parseFasta as parseSharedFasta,
-  copyText,
   type PcrTemplate as Template,
   type PcrPrimerPair as PrimerPair,
   type PcrResult as PCRResult,
@@ -38,7 +37,6 @@ export function PCRProductCalculator() {
   ])
   const [results, setResults] = useState<PCRResult[]>([])
   const [isAnalyzing, setIsAnalyzing] = useState(false)
-  const [copied, setCopied] = useState(false)
   const [inputError, setInputError] = useState<string | null>(null)
 
   // 解析FASTA格式
@@ -165,15 +163,6 @@ export function PCRProductCalculator() {
     setInputError(null)
   }
 
-  const copyToClipboard = async (text: string) => {
-    try {
-      await copyText(text)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch (err) {
-      console.error('Failed to copy text: ', err)
-    }
-  }
 
   const getSpecificityIcon = (specificity: string) => {
     switch (specificity) {
@@ -197,14 +186,6 @@ export function PCRProductCalculator() {
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>
-          {t("tools.pcr-product-calculator.name", "PCR Product Size Calculator")}
-        </ToolPageTitle>
-        <ToolPageDescription>
-          {t("tools.pcr-product-calculator.description", "Calculate primer positions and amplification product sizes from FASTA templates and primer pairs with specificity checking")}
-        </ToolPageDescription>
-      </ToolPageHeader>
       <ToolPageContent>
         {/* 模板序列输入 */}
         <div className="space-y-2">
@@ -260,13 +241,13 @@ export function PCRProductCalculator() {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <Input
+                    <Input aria-label={`F${index + 1} - ${t("tools.pcr-product-calculator.forwardPrimer", "Forward Primer")}`}
                       placeholder={`F${index + 1} - ${t("tools.pcr-product-calculator.forwardPrimer", "Forward Primer")}: ATCGATCGATCG`}
                       value={pair.forwardSequence}
                       onChange={(e) => updatePrimerPair(pair.id, 'forwardSequence', e.target.value.toUpperCase())}
                       className="font-mono"
                     />
-                    <Input
+                    <Input aria-label={`R${index + 1} - ${t("tools.pcr-product-calculator.reversePrimer", "Reverse Primer")}`}
                       placeholder={`R${index + 1} - ${t("tools.pcr-product-calculator.reversePrimer", "Reverse Primer")}: GCTAGCTAGCTA`}
                       value={pair.reverseSequence}
                       onChange={(e) => updatePrimerPair(pair.id, 'reverseSequence', e.target.value.toUpperCase())}

@@ -1,9 +1,8 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { ExternalLink, Github, Info } from "lucide-react"
 import { useI18n } from "@/lib/i18n"
-import { FusionDrawIcon } from "@/components/icons/fusiondraw-icon"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -19,26 +18,12 @@ export function FusionDraw() {
     <ToolPage>
       <div className="mx-auto w-full max-w-4xl space-y-8">
 
-          <ToolPageHeader className="text-center space-y-4">
-            <div className="flex items-center justify-center">
-              <FusionDrawIcon className="w-16 h-16 mr-4 text-primary" />
-              <div>
-                <ToolPageTitle>
-                  FusionDraw
-                </ToolPageTitle>
-                <ToolPageDescription>
-                  {t("tools.fusiondraw.subtitle", "Fusion Gene Diagram Builder")}
-                </ToolPageDescription>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-center gap-2 flex-wrap">
+          <div className="flex items-center justify-center gap-2 flex-wrap">
               <Badge variant="secondary" className="">React</Badge>
               <Badge variant="outline" className="">hg19 / hg38</Badge>
               <Badge variant="outline" className="">SVG</Badge>
               <Badge variant="outline" className="">PlotSpec</Badge>
             </div>
-          </ToolPageHeader>
 
           <ToolPageContent className="space-y-6">
             <div className="text-center space-y-4">
@@ -106,7 +91,7 @@ export function FusionDraw() {
               </Card>
             </div>
 
-            <div className="flex items-center justify-center gap-4 pt-4 flex-wrap">
+            <div className="flex flex-wrap items-center justify-center gap-4 pt-4 flex-wrap">
               <Button
                 asChild
                 className="bg-primary hover:bg-primary/90 text-primary-foreground"

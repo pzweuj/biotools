@@ -1,5 +1,5 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { useState, useMemo } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Calculator, Beaker, Info } from "lucide-react"
+import { Calculator, Info } from "lucide-react"
 import { useI18n } from "@/lib/i18n"
 
 interface DilutionStep {
@@ -85,15 +85,6 @@ export function SerialDilutionCalculator() {
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>
-          <Beaker className="w-5 h-5" />
-          {t("tools.serial-dilution.name", "Serial Dilution Calculator")}
-        </ToolPageTitle>
-        <ToolPageDescription>
-          {t("tools.serial-dilution.description", "Calculate volumes for serial dilution series - commonly used in ELISA, cell culture, and dose-response experiments")}
-        </ToolPageDescription>
-      </ToolPageHeader>
       <ToolPageContent>
         {/* 参数输入 */}
         <Card className="border-2 border-dashed border-border/50">
@@ -120,7 +111,7 @@ export function SerialDilutionCalculator() {
                     placeholder="1000"
                   />
                   <Select value={concUnit} onValueChange={setConcUnit}>
-                    <SelectTrigger className="w-32">
+                    <SelectTrigger aria-label={t("tools.serial-dilution.startingConc", "Starting Concentration") + " " + t("common.unit")} className="w-32">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -201,7 +192,7 @@ export function SerialDilutionCalculator() {
                     placeholder="100"
                   />
                   <Select value={volumeUnit} onValueChange={setVolumeUnit}>
-                    <SelectTrigger className="w-24">
+                    <SelectTrigger aria-label={t("tools.serial-dilution.finalVolume", "Final Volume per Step") + " " + t("common.unit")} className="w-24">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

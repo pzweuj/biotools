@@ -1,5 +1,7 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { useClipboard } from "@/hooks/use-clipboard"
+import { CopyNotice } from "@/components/tool-actions"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -9,7 +11,6 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useI18n } from "@/lib/i18n"
-import { copyText } from "@/lib/bio"
 import { Copy, Send, AlertCircle, ExternalLink } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 
@@ -108,7 +109,7 @@ interface ApiResult {
 export function Mutalyzer() {
   const { t } = useI18n()
   const [loading, setLoading] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const { copy, copied, notice } = useClipboard()
   
   // Normalize
   const [normalizeInput, setNormalizeInput] = useState("")
@@ -201,15 +202,7 @@ export function Mutalyzer() {
   }
 
   // Copy result
-  const handleCopy = async (text: string) => {
-    try {
-      await copyText(text)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch (err) {
-      console.error("Failed to copy:", err)
-    }
-  }
+  const handleCopy =  (text: string) => copy(text)
 
   // Parse and render formatted result
   const renderFormattedResult = (data: MutalyzerResponse) => {
@@ -432,7 +425,7 @@ export function Mutalyzer() {
                   {t("tools.mutalyzer.seqLength")}: {seqLength} bp
                 </div>
               </div>
-              <Textarea
+              <Textarea aria-label={t("tools.mutalyzer.result")}
                 value={mutatedSeq}
                 readOnly
                 className="font-mono text-xs min-h-[150px] bg-primary/5 border-primary/30"
@@ -470,7 +463,7 @@ export function Mutalyzer() {
                   {t("tools.mutalyzer.seqLength")}: {referenceSeq.length} bp
                 </div>
               </div>
-              <Textarea
+              <Textarea aria-label={t("tools.mutalyzer.referenceSequence")}
                 value={referenceSeq}
                 readOnly
                 className="font-mono text-xs min-h-[150px] bg-muted"
@@ -531,7 +524,7 @@ export function Mutalyzer() {
             {t("tools.mutalyzer.viewRawJson")}
           </summary>
           <div className="mt-2 border-2 border-muted rounded-md p-1 bg-muted/20">
-            <Textarea
+            <Textarea aria-label={"JSON"}
               value={JSON.stringify(result.data, null, 2)}
               readOnly
               className="font-mono text-xs min-h-[200px] border-0 bg-background"
@@ -544,11 +537,9 @@ export function Mutalyzer() {
 
   return (
     <ToolPage>
+      <CopyNotice message={notice} />
 
-        <ToolPageHeader>
-          <ToolPageTitle>{t("tools.mutalyzer.name")}</ToolPageTitle>
-          <ToolPageDescription>{t("tools.mutalyzer.description")}</ToolPageDescription>
-          <Alert className="mt-4 bg-yellow-50 dark:bg-yellow-950/20 border-yellow-200 dark:border-yellow-900">
+        <Alert className="mb-5 bg-yellow-50 dark:bg-yellow-950/20 border-yellow-200 dark:border-yellow-900">
             <AlertCircle className="h-4 w-4 text-yellow-600 dark:text-yellow-500" />
             <AlertDescription className="text-yellow-800 dark:text-yellow-300">
               <span className="inline-flex items-center flex-wrap gap-1">
@@ -565,7 +556,6 @@ export function Mutalyzer() {
               </span>
             </AlertDescription>
           </Alert>
-        </ToolPageHeader>
         <ToolPageContent>
           <Tabs defaultValue="convert" className="w-full">
             <TabsList className="grid w-full grid-cols-5">

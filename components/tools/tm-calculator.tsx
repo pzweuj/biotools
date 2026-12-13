@@ -1,7 +1,8 @@
 "use client"
+import { usePagination } from "@/components/tool-pagination"
 
-import { useEffect, useState } from "react"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { useEffect, useMemo, useState } from "react"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 import { useToolStorage } from "@/hooks/use-tool-storage"
 import { TryExample } from "@/components/try-example"
 import { ResultActions } from "@/components/result-actions"
@@ -247,7 +248,9 @@ export function TmCalculator() {
       ? `${t("tools.tm-calculator.monovalentLabel")}: ${saltConc} mM`
       : t("tools.tm-calculator.noParameters")
 
-  const exportRows = results.map((result) => ({
+  const page = usePagination(results)
+  const errors = usePagination(invalidLines)
+  const exportRows = useMemo(() => results.map((result) => ({
     sequence: result.sequence,
     cleanSequence: result.cleanSequence,
     length: result.length,
@@ -258,14 +261,11 @@ export function TmCalculator() {
     monovalent: showSaltParameter ? `${saltConc} mM` : "",
     magnesium: showNearestNeighborParameters ? `${magnesiumMM} mM` : "",
     dntp: showNearestNeighborParameters ? `${dntpMM} mM` : "",
-  }))
+  })), [results, methodLabel, showNearestNeighborParameters, oligoConcentrationNM, showSaltParameter, saltConc, magnesiumMM, dntpMM])
+  const fasta = useMemo(() => results.map((result, index) => ({ id: "primer_" + (index + 1), sequence: result.cleanSequence })), [results])
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>{t("tools.tm-calculator.name")}</ToolPageTitle>
-        <ToolPageDescription>{t("tools.tm-calculator.description")}</ToolPageDescription>
-      </ToolPageHeader>
       <ToolPageContent>
         <div className="space-y-2">
           <Label htmlFor="primer-sequences">{t("tools.tm-calculator.sequenceLabel")}</Label>
@@ -283,9 +283,9 @@ export function TmCalculator() {
         </div>
 
         <div className="space-y-2">
-          <Label>{t("tools.tm-calculator.methodLabel")}</Label>
+          <Label htmlFor="tm-method">{t("tools.tm-calculator.methodLabel")}</Label>
           <Select value={method} onValueChange={updateMethod}>
-            <SelectTrigger className="terminal-input">
+            <SelectTrigger id="tm-method" className="terminal-input">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -365,8 +365,9 @@ export function TmCalculator() {
         {invalidLines.length > 0 && (
           <Alert variant="destructive">
             <AlertDescription>
+              {errors.controls}
               <ul className="list-disc space-y-1 pl-5">
-                {invalidLines.map((invalid) => (
+                {errors.items.map((invalid) => (
                   <li key={`${invalid.line}-${invalid.sequence}`}>
                     {t("tools.tm-calculator.lineLabel")} {invalid.line}: <span className="font-mono">{invalid.sequence}</span> — {invalid.reason}
                   </li>
@@ -387,6 +388,7 @@ export function TmCalculator() {
                 <div>{parameterSummary}</div>
               </div>
             </div>
+            {page.controls}
             <div className="border rounded-lg overflow-hidden">
               <Table>
                 <TableHeader>
@@ -398,7 +400,7 @@ export function TmCalculator() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {results.map((primer, index) => (
+                  {page.items.map((primer, index) => (
                     <TableRow key={index} className="hover:bg-muted/50 transition-colors">
                       <TableCell className="font-mono">
                         <div className="break-all text-sm">{primer.sequence}</div>
@@ -421,7 +423,7 @@ export function TmCalculator() {
             <ResultActions
               rows={exportRows}
               headers={EXPORT_HEADERS}
-              fasta={results.map((result, index) => ({ id: `primer_${index + 1}`, sequence: result.cleanSequence }))}
+              fasta={fasta}
               filename="tm-calculator-results"
             />
           </div>

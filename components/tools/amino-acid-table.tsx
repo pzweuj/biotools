@@ -1,5 +1,5 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { useState } from "react"
 import { Input } from "@/components/ui/input"
@@ -70,12 +70,6 @@ export function AminoAcidTable() {
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>
-          {t("tools.amino-acid-table.name")}
-        </ToolPageTitle>
-        <ToolPageDescription>{t("tools.amino-acid-table.description")}</ToolPageDescription>
-      </ToolPageHeader>
       <ToolPageContent>
         <div className="space-y-2">
           <Label htmlFor="search" className="">

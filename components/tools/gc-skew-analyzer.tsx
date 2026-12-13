@@ -1,5 +1,5 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { useState, useMemo } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -11,7 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Progress } from "@/components/ui/progress"
-import { TrendingUp, Info, Dna } from "lucide-react"
+import { Info, Dna } from "lucide-react"
 import { useI18n } from "@/lib/i18n"
 import { gcSkewWindows, normalizeSequence, parseFasta } from "@/lib/bio"
 
@@ -115,15 +115,6 @@ GCTAGCTAGCGCGCTAGCTAGCGCGATCGATCGCTAGCTAGCGCGCTAGCTAGCGCGATC`
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>
-          <TrendingUp className="w-5 h-5" />
-          {t("tools.gc-skew.name", "GC Skew Analyzer")}
-        </ToolPageTitle>
-        <ToolPageDescription>
-          {t("tools.gc-skew.description", "Calculate GC skew [(G-C)/(G+C)] using sliding window analysis - useful for identifying replication origins and strand bias")}
-        </ToolPageDescription>
-      </ToolPageHeader>
       <ToolPageContent>
         {/* 序列输入 */}
         <Card className="border-2 border-dashed border-border/50">

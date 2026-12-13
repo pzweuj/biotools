@@ -1,5 +1,5 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { useState, useMemo } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -12,7 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { LineChart, Calculator, TrendingUp, Info } from "lucide-react"
+import { Calculator, TrendingUp, Info } from "lucide-react"
 import { useI18n } from "@/lib/i18n"
 import { fitCalibration, parseCalibrationData, predictCalibration, type CalibrationFit } from "@/lib/bio"
 
@@ -101,15 +101,6 @@ export function StandardCurveFitting() {
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>
-          <LineChart className="w-5 h-5" />
-          {t("tools.standard-curve.name", "Standard Curve Fitting")}
-        </ToolPageTitle>
-        <ToolPageDescription>
-          {t("tools.standard-curve.description", "Fit standard curves with linear, logarithmic, exponential, or power models - calculate R² and predict unknown values")}
-        </ToolPageDescription>
-      </ToolPageHeader>
       <ToolPageContent>
         {/* 数据输入 */}
         <Card className="border-2 border-dashed border-border/50">
@@ -175,7 +166,7 @@ export function StandardCurveFitting() {
               <div className="space-y-2">
                 <Label className="">{t("tools.standard-curve.fitType", "Fit Type")}</Label>
                 <Select value={fitType} onValueChange={(v) => setFitType(v as 'linear' | 'logarithmic' | 'exponential' | 'power')}>
-                  <SelectTrigger className="">
+                  <SelectTrigger aria-label={t("tools.standard-curve.fitType", "Fit Type")} className="">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

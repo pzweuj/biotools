@@ -1,7 +1,7 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
 import { Input } from "@/components/ui/input"
@@ -152,7 +152,7 @@ export function MolecularWeightCalculator() {
   }
 
   // 检查稀释计算字段状态
-  const getDilutionFieldStates = () => {
+  const getDilutionFieldStates = useCallback(() => {
     const fields = [
       { value: c1, name: 'c1' },
       { value: v1, name: 'v1' },
@@ -171,10 +171,10 @@ export function MolecularWeightCalculator() {
       shouldDisable: filledFields.length >= 3,
       canCalculate: filledFields.length === 3 && emptyFields.length === 1
     }
-  }
+  }, [c1, v1, c2, v2])
 
   // 自动稀释计算
-  const autoCalculateDilution = () => {
+  const autoCalculateDilution = useCallback(() => {
     const c1Val = parseFloat(c1)
     const v1Val = parseFloat(v1)
     const c2Val = parseFloat(c2)
@@ -201,7 +201,7 @@ export function MolecularWeightCalculator() {
     }
 
     setDilutionResult(result)
-  }
+  }, [c1, v1, c2, v2])
 
   // 监听稀释字段变化，自动计算
   useEffect(() => {
@@ -211,7 +211,7 @@ export function MolecularWeightCalculator() {
     } else {
       setDilutionResult(null)
     }
-  }, [c1, v1, c2, v2])
+  }, [autoCalculateDilution, getDilutionFieldStates])
 
   const clearAll = () => {
     setSequences("")
@@ -238,14 +238,6 @@ export function MolecularWeightCalculator() {
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>
-          {t("tools.molecular-weight-calculator.name", "Molecular Weight Calculator")}
-        </ToolPageTitle>
-        <ToolPageDescription>
-          {t("tools.molecular-weight-calculator.description", "Calculate molecular weights for DNA/RNA/proteins, concentration conversion, dilution calculator")}
-        </ToolPageDescription>
-      </ToolPageHeader>
       <ToolPageContent>
         {/* 分子量计算器 */}
         <Card className="border-2 border-dashed border-border/50">
@@ -264,7 +256,7 @@ export function MolecularWeightCalculator() {
                 <div className="flex items-center gap-2">
                   <Label className="text-xs">{t("tools.molecular-weight-calculator.sequenceType", "Type")}:</Label>
                   <Select value={sequenceType} onValueChange={(value) => { setSequenceType(value as 'dna' | 'rna' | 'protein'); setMwResults([]); setMwError(null); setConcentrationResult(null); setConcentrationError(null) }}>
-                    <SelectTrigger className="w-24">
+                    <SelectTrigger aria-label={t("tools.molecular-weight-calculator.sequenceType", "Type")} className="w-24">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -374,12 +366,12 @@ export function MolecularWeightCalculator() {
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <Label className="text-xs">{t("tools.molecular-weight-calculator.mass", "Mass")}</Label>
-                    <Input placeholder="100" value={mass} onChange={(e) => { setMass(e.target.value); setConcentrationResult(null); setConcentrationError(null) }} className="font-mono" />
+                    <Input aria-label={t("tools.molecular-weight-calculator.mass", "Mass")} placeholder="100" value={mass} onChange={(e) => { setMass(e.target.value); setConcentrationResult(null); setConcentrationError(null) }} className="font-mono" />
                   </div>
                   <div>
                     <Label className="text-xs">{t("tools.molecular-weight-calculator.unit", "Unit")}</Label>
                     <Select value={massUnit} onValueChange={(value) => { setMassUnit(value); setConcentrationResult(null); setConcentrationError(null) }}>
-                      <SelectTrigger className=""><SelectValue /></SelectTrigger>
+                      <SelectTrigger aria-label={t("tools.molecular-weight-calculator.unit", "Unit")} className=""><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="g" className="">g</SelectItem>
                         <SelectItem value="mg" className="">mg</SelectItem>
@@ -394,12 +386,12 @@ export function MolecularWeightCalculator() {
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <Label className="text-xs">{t("tools.molecular-weight-calculator.volume", "Volume")}</Label>
-                    <Input placeholder="10" value={volume} onChange={(e) => { setVolume(e.target.value); setConcentrationResult(null); setConcentrationError(null) }} className="font-mono" />
+                    <Input aria-label={t("tools.molecular-weight-calculator.volume", "Volume")} placeholder="10" value={volume} onChange={(e) => { setVolume(e.target.value); setConcentrationResult(null); setConcentrationError(null) }} className="font-mono" />
                   </div>
                   <div>
                     <Label className="text-xs">{t("tools.molecular-weight-calculator.unit", "Unit")}</Label>
                     <Select value={volumeUnit} onValueChange={(value) => { setVolumeUnit(value); setConcentrationResult(null); setConcentrationError(null) }}>
-                      <SelectTrigger className=""><SelectValue /></SelectTrigger>
+                      <SelectTrigger aria-label={t("tools.molecular-weight-calculator.unit", "Unit")} className=""><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="L" className="">L</SelectItem>
                         <SelectItem value="mL" className="">mL</SelectItem>
@@ -412,7 +404,7 @@ export function MolecularWeightCalculator() {
 
                 <div>
                   <Label className="text-xs">{t("tools.molecular-weight-calculator.molecularWeightLabel", "MW (g/mol)")}</Label>
-                    <Input placeholder="10000" value={molecularWeight} onChange={(e) => { setMolecularWeight(e.target.value); setConcentrationResult(null); setConcentrationError(null) }} className="font-mono" />
+                    <Input aria-label={t("tools.molecular-weight-calculator.molecularWeightLabel", "MW (g/mol)")} placeholder="10000" value={molecularWeight} onChange={(e) => { setMolecularWeight(e.target.value); setConcentrationResult(null); setConcentrationError(null) }} className="font-mono" />
                 </div>
 
                 <Button onClick={calculateConcentrationResult} className="w-full ">
@@ -464,7 +456,7 @@ export function MolecularWeightCalculator() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <Label className="text-xs">C₁ ({t("tools.molecular-weight-calculator.initialConc", "Initial Conc.")})</Label>
-                    <Input 
+                    <Input aria-label={t("tools.molecular-weight-calculator.initialConc", "Initial Conc.")}
                       placeholder="100" 
                       value={c1} 
                       onChange={(e) => setC1(e.target.value)} 
@@ -474,7 +466,7 @@ export function MolecularWeightCalculator() {
                   </div>
                   <div>
                     <Label className="text-xs">V₁ ({t("tools.molecular-weight-calculator.initialVol", "Initial Vol.")})</Label>
-                    <Input 
+                    <Input aria-label={t("tools.molecular-weight-calculator.initialVol", "Initial Vol.")}
                       placeholder="10" 
                       value={v1} 
                       onChange={(e) => setV1(e.target.value)} 
@@ -487,7 +479,7 @@ export function MolecularWeightCalculator() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <Label className="text-xs">C₂ ({t("tools.molecular-weight-calculator.finalConc", "Final Conc.")})</Label>
-                    <Input 
+                    <Input aria-label={t("tools.molecular-weight-calculator.finalConc", "Final Conc.")}
                       placeholder="10" 
                       value={c2} 
                       onChange={(e) => setC2(e.target.value)} 
@@ -497,7 +489,7 @@ export function MolecularWeightCalculator() {
                   </div>
                   <div>
                     <Label className="text-xs">V₂ ({t("tools.molecular-weight-calculator.finalVol", "Final Vol.")})</Label>
-                    <Input 
+                    <Input aria-label={t("tools.molecular-weight-calculator.finalVol", "Final Vol.")}
                       placeholder="100" 
                       value={v2} 
                       onChange={(e) => setV2(e.target.value)} 

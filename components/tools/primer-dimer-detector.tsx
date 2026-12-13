@@ -1,7 +1,9 @@
 "use client"
+import { useClipboard } from "@/hooks/use-clipboard"
+import { CopyNotice } from "@/components/tool-actions"
 
 import { useEffect, useState } from "react"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 import { useToolStorage } from "@/hooks/use-tool-storage"
 import { TryExample } from "@/components/try-example"
 import { ResultActions } from "@/components/result-actions"
@@ -21,7 +23,6 @@ import {
   analyzePrimerDimerPair,
   formatPrimerDimerAlignment,
   parseFasta,
-  copyText,
   splitPrimerLine,
   PRIMER_DIMER_SCREEN,
 } from "@/lib/bio"
@@ -95,7 +96,7 @@ export function PrimerDimerDetector() {
   const [primers, setPrimers] = useToolStorage("primer-dimer-detector:input", "")
   const [results, setResults] = useState<DimerResult[]>([])
   const [isAnalyzing, setIsAnalyzing] = useState(false)
-  const [copiedId, setCopiedId] = useState<string | null>(null)
+  const { copy, copiedId, notice } = useClipboard()
   const [error, setError] = useState<string | null>(null)
   const [onlyNotable, setOnlyNotable] = useState(true)
   const [tab, setTab] = useState("overview")
@@ -206,15 +207,7 @@ export function PrimerDimerDetector() {
     setError(null)
   }
 
-  const copyAlignment = async (id: string, value: string) => {
-    try {
-      await copyText(value)
-      setCopiedId(id)
-      window.setTimeout(() => setCopiedId((current) => current === id ? null : current), 2000)
-    } catch {
-      // The alignment remains visible when clipboard access is unavailable.
-    }
-  }
+  const copyAlignment = (id: string, value: string) => copy(value, id)
 
   const openStructure = (id: string) => {
     setTab("structures")
@@ -245,10 +238,7 @@ export function PrimerDimerDetector() {
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>{text("name", "Primer Dimer Detector")}</ToolPageTitle>
-        <ToolPageDescription>{text("description", "Exhaustive Watson–Crick screen with separate 3′-end and duplex alignments")}</ToolPageDescription>
-      </ToolPageHeader>
+      <CopyNotice message={notice} />
       <ToolPageContent>
         <div className="space-y-2">
           <Label htmlFor="primers">{text("primerLabel", "Input Primers")}</Label>

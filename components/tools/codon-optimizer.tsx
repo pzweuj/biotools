@@ -1,5 +1,5 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -219,14 +219,6 @@ export function CodonOptimizer() {
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>
-          {t("tools.codon-optimizer.name", "Codon Usage Analyzer")}
-        </ToolPageTitle>
-        <ToolPageDescription>
-          {t("tools.codon-optimizer.description", "Analyze codon usage bias and calculate CAI for different organisms")}
-        </ToolPageDescription>
-      </ToolPageHeader>
       <ToolPageContent>
         {/* 输入区域 */}
         <Card className="border-2 border-dashed border-border/50">
@@ -236,7 +228,7 @@ export function CodonOptimizer() {
                 {t("tools.codon-optimizer.inputSequence", "Input DNA Sequence")}
               </Label>
               <Select value={organism} onValueChange={(value) => setOrganism(value as Organism)}>
-                <SelectTrigger className="w-40 ">
+                <SelectTrigger aria-label={t("common.organism")} className="w-40 ">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -254,7 +246,7 @@ export function CodonOptimizer() {
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Textarea
+            <Textarea aria-label={t("tools.codon-optimizer.inputSequence")}
               placeholder={t(
                 "tools.codon-optimizer.placeholder",
                 "Enter DNA sequence (FASTA format or plain text):\n>Gene1\nATGGCTAGCTAGCTAGC..."

@@ -1,5 +1,5 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -23,34 +23,12 @@ export function DeepHpo() {
     <ToolPage>
       <div className="mx-auto w-full max-w-4xl space-y-8">
 
-          <ToolPageHeader className="text-center space-y-4">
-            <div className="flex items-center justify-center">
-              <img 
-                src="https://github.com/pzweuj/DeepHPO/raw/refs/heads/main/src/app/favicon.ico" 
-                alt="DeepHPO Icon"
-                className="w-16 h-16 mr-4"
-                onError={(e) => {
-                  // Fallback to a simple icon if the image fails to load
-                  e.currentTarget.style.display = 'none'
-                }}
-              />
-              <div>
-                <ToolPageTitle>
-                  DeepHPO
-                </ToolPageTitle>
-                <ToolPageDescription>
-                  {t("tools.deephpo.subtitle", "AI-Powered Clinical Phenotype HPO Term Extraction")}
-                </ToolPageDescription>
-              </div>
-            </div>
-            
-            <div className="flex items-center justify-center gap-2 flex-wrap">
+          <div className="flex items-center justify-center gap-2 flex-wrap">
               <Badge variant="secondary" className="">LLM</Badge>
               <Badge variant="outline" className="">HPO</Badge>
               <Badge variant="outline" className="">Clinical Phenotype</Badge>
               <Badge variant="outline" className="">AI</Badge>
             </div>
-          </ToolPageHeader>
 
           <ToolPageContent className="space-y-6">
             {/* Project Description */}
@@ -120,7 +98,7 @@ export function DeepHpo() {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex items-center justify-center gap-4 pt-4">
+            <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
               <Button 
                 onClick={handleVisitSite}
                 className="bg-primary hover:bg-primary/90 text-primary-foreground"

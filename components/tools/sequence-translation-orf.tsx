@@ -1,5 +1,7 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { useClipboard } from "@/hooks/use-clipboard"
+import { CopyNotice } from "@/components/tool-actions"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { useMemo, useState } from "react"
 import { useToolStorage } from "@/hooks/use-tool-storage"
@@ -14,9 +16,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Copy, Check, Dna } from "lucide-react"
+import { Copy, Check } from "lucide-react"
 import { useI18n } from "@/lib/i18n"
-import { normalizeSequence, parseSingleSequenceInput, reverseComplement, copyText, STANDARD_CODE, VERT_MITO_CODE, proteinMolecularWeight } from "@/lib/bio"
+import { normalizeSequence, parseSingleSequenceInput, reverseComplement, STANDARD_CODE, VERT_MITO_CODE, proteinMolecularWeight } from "@/lib/bio"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 
 // 遗传密码表（RNA 键，由库中共用的 DNA 表派生）
@@ -93,7 +95,7 @@ export function SequenceTranslationOrf() {
   // 简单翻译模式
   const [input, setInput] = useToolStorage("sequence-translation-orf:input", "")
   const [output, setOutput] = useState("")
-  const [copied, setCopied] = useState(false)
+  const { copy, copied, resetCopy, notice } = useClipboard()
   const [inputType, setInputType] = useToolStorage<"DNA" | "RNA">("sequence-translation-orf:input-type", "DNA")
   const [geneticCode, setGeneticCode] = useToolStorage("sequence-translation-orf:genetic-code", "standard")
   const [frame, setFrame] = useToolStorage<1 | 2 | 3>("sequence-translation-orf:frame", 1)
@@ -332,20 +334,11 @@ export function SequenceTranslationOrf() {
     setOrfResults([])
     setSixFrameInput("")
     setSixFrameResults([])
-    setCopied(false)
+    resetCopy()
     setInputError(null)
   }
 
-  const copyToClipboard = async () => {
-    if (!output) return
-    try {
-      await copyText(output)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch (e) {
-      // noop
-    }
-  }
+  const copyToClipboard = () => output && copy(output)
 
   const getFrameColor = (frame: number): string => {
     const absFrame = Math.abs(frame)
@@ -359,15 +352,7 @@ export function SequenceTranslationOrf() {
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>
-          <Dna className="w-5 h-5" />
-          {t("tools.sequence-translation.name", "Sequence Translation & ORF Finder")}
-        </ToolPageTitle>
-        <ToolPageDescription>
-          {t("tools.sequence-translation.description", "DNA/RNA translation, six-frame translation, and ORF detection in one tool")}
-        </ToolPageDescription>
-      </ToolPageHeader>
+      <CopyNotice message={notice} />
       <ToolPageContent>
         {inputError && <Alert variant="destructive"><AlertDescription>{inputError}</AlertDescription></Alert>}
         {/* 模式选择 */}
@@ -390,7 +375,7 @@ export function SequenceTranslationOrf() {
               <div className="space-y-2">
                 <Label className="">{t("tools.sequence-translation.inputType", "Input Type")}</Label>
                 <Select value={inputType} onValueChange={(v) => { setInputType(v as 'DNA' | 'RNA'); setOutput(""); setInputError(null) }}>
-                  <SelectTrigger className="">
+                  <SelectTrigger aria-label={t("tools.sequence-translation.inputType", "Input Type")} className="">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -403,7 +388,7 @@ export function SequenceTranslationOrf() {
               <div className="space-y-2">
                 <Label className="">{t("tools.sequence-translation.geneticCode", "Genetic Code")}</Label>
                 <Select value={geneticCode} onValueChange={(v) => { setGeneticCode(v); setOutput(""); setInputError(null) }}>
-                  <SelectTrigger className="">
+                  <SelectTrigger aria-label={t("tools.sequence-translation.geneticCode", "Genetic Code")} className="">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -417,7 +402,7 @@ export function SequenceTranslationOrf() {
               <div className="space-y-2">
                 <Label className="">{t("tools.sequence-translation.frame", "Reading Frame")}</Label>
                 <Select value={String(frame)} onValueChange={(v) => { setFrame(Number(v) as 1 | 2 | 3); setOutput(""); setInputError(null) }}>
-                  <SelectTrigger className="">
+                  <SelectTrigger aria-label={t("tools.sequence-translation.frame", "Reading Frame")} className="">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -431,7 +416,7 @@ export function SequenceTranslationOrf() {
               <div className="space-y-2">
                 <Label className="">{t("tools.sequence-translation.stopMode", "Stop Codon")}</Label>
                 <Select value={stopMode} onValueChange={(v) => { setStopMode(v as 'asterisk' | 'stop' | 'truncate'); setOutput(""); setInputError(null) }}>
-                  <SelectTrigger className="">
+                  <SelectTrigger aria-label={t("tools.sequence-translation.stopMode", "Stop Codon")} className="">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -518,7 +503,7 @@ export function SequenceTranslationOrf() {
             <div className="space-y-2">
               <Label className="">{t("tools.sequence-translation.geneticCode", "Genetic Code")}</Label>
               <Select value={geneticCode} onValueChange={(v) => { setGeneticCode(v); setSixFrameResults([]); setInputError(null) }}>
-                <SelectTrigger className="">
+                <SelectTrigger aria-label={t("tools.sequence-translation.geneticCode", "Genetic Code")} className="">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -640,7 +625,7 @@ export function SequenceTranslationOrf() {
               <div className="space-y-2">
                 <Label className="">{t("tools.sequence-translation.geneticCode", "Genetic Code")}</Label>
                 <Select value={geneticCode} onValueChange={(v) => { setGeneticCode(v); setOrfResults([]); setInputError(null) }}>
-                  <SelectTrigger className="">
+                  <SelectTrigger aria-label={t("tools.sequence-translation.geneticCode", "Genetic Code")} className="">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

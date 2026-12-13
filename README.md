@@ -12,7 +12,7 @@
 
 ### 环境要求
 - Node.js 20.9 或更高版本
-- pnpm 9（推荐）或 npm
+- pnpm 10.7（与 CI 一致）
 
 ### 安装与运行
 ```bash
@@ -30,12 +30,23 @@ pnpm test:coverage  # 覆盖率报告
 pnpm lint           # ESLint
 ```
 
+### 2.5.0 生产回归
+
+中文目录为 `/`，英文目录为 `/en`。工具内切换语言时保留当前输入。后续导航使用所选语言的地址。详见[变更记录与部署说明](./CHANGELOG.md)。
+
+先运行 `pnpm build`，然后运行以下检查。浏览器测试需要 Python 3.10+、`websocket-client` 和 Chrome、Chromium 或 Edge，可用 `BROWSER_BIN` 指定浏览器路径。
+
+```bash
+pnpm check:seo
+pnpm check:size
+pnpm check:browser
+```
+
 ## 🛠️ 技术栈
 
 - **框架**: Next.js 16（Turbopack）
 - **语言**: TypeScript 5（strict 模式 + `tsc --noEmit` CI gate）
 - **UI**: Tailwind CSS v4 + Radix UI + next-themes（含暗黑模式）
-- **图表**: Recharts（按工具懒加载）
 - **测试**: Vitest
 - **部署**: Vercel
 

@@ -1,5 +1,5 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { useMemo, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -252,14 +252,6 @@ export function BufferCalculator() {
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>
-          {t("tools.buffer-calculator.name", "Buffer Calculator")}
-        </ToolPageTitle>
-        <ToolPageDescription>
-          {t("tools.buffer-calculator.description", "Common buffer recipes, pH adjustment, ionic strength calculation, and molarity conversion")}
-        </ToolPageDescription>
-      </ToolPageHeader>
       <ToolPageContent>
         <Tabs defaultValue="buffer" className="w-full">
           <TabsList className="grid w-full grid-cols-4">
@@ -336,7 +328,7 @@ export function BufferCalculator() {
                     <div>
                       <Label className="">{t("tools.buffer-calculator.bufferSystem", "Buffer System")}</Label>
                       <Select value={selectedBuffer} onValueChange={setSelectedBuffer}>
-                        <SelectTrigger className="">
+                        <SelectTrigger aria-label={t("tools.buffer-calculator.bufferSystem", "Buffer System")} className="">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -351,7 +343,7 @@ export function BufferCalculator() {
 
                     <div>
                       <Label className="">{t("tools.buffer-calculator.targetPH", "Target pH")}</Label>
-                      <Input
+                      <Input aria-label={t("tools.buffer-calculator.targetPH", "Target pH")}
                         type="number"
                         step="0.1"
                         value={targetPH}
@@ -363,7 +355,7 @@ export function BufferCalculator() {
 
                     <div>
                       <Label className="">{t("tools.buffer-calculator.totalConcentration", "Total Concentration (mM)")}</Label>
-                      <Input
+                      <Input aria-label={t("tools.buffer-calculator.totalConcentration", "Total Concentration (mM)")}
                         type="number"
                         value={totalConcentration}
                         onChange={(e) => setTotalConcentration(e.target.value)}
@@ -374,7 +366,7 @@ export function BufferCalculator() {
 
                     <div>
                       <Label className="">{t("tools.buffer-calculator.finalVolume", "Final Volume (mL)")}</Label>
-                      <Input
+                      <Input aria-label={t("tools.buffer-calculator.finalVolume", "Final Volume (mL)")}
                         type="number"
                         value={finalVolume}
                         onChange={(e) => setFinalVolume(e.target.value)}
@@ -431,7 +423,7 @@ export function BufferCalculator() {
                     <div>
                       <Label className="">{t("tools.buffer-calculator.salt", "Salt")}</Label>
                       <Select value={selectedSalt} onValueChange={setSelectedSalt}>
-                        <SelectTrigger className="">
+                        <SelectTrigger aria-label={t("tools.buffer-calculator.salt", "Salt")} className="">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -446,7 +438,7 @@ export function BufferCalculator() {
 
                     <div>
                       <Label className="">{t("tools.buffer-calculator.concentration", "Concentration (mM)")}</Label>
-                      <Input
+                      <Input aria-label={t("tools.buffer-calculator.concentration", "Concentration (mM)")}
                         type="number"
                         value={saltConcentration}
                         onChange={(e) => setSaltConcentration(e.target.value)}
@@ -495,7 +487,7 @@ export function BufferCalculator() {
                   <div className="space-y-3">
                     <div>
                       <Label className="">{t("tools.buffer-calculator.compound", "Compound")}</Label>
-                      <Input
+                      <Input aria-label={t("tools.buffer-calculator.compound", "Compound")}
                         value={compound}
                         onChange={(e) => setCompound(e.target.value)}
                         className="font-mono"
@@ -505,7 +497,7 @@ export function BufferCalculator() {
 
                     <div>
                       <Label className="">{t("tools.buffer-calculator.molecularWeight", "Molecular Weight (g/mol)")}</Label>
-                      <Input
+                      <Input aria-label={t("tools.buffer-calculator.molecularWeight", "Molecular Weight (g/mol)")}
                         type="number"
                         value={molecularWeight}
                         onChange={(e) => setMolecularWeight(e.target.value)}
@@ -516,7 +508,7 @@ export function BufferCalculator() {
 
                     <div>
                       <Label className="">{t("tools.buffer-calculator.mass", "Mass (mg)")}</Label>
-                      <Input
+                      <Input aria-label={t("tools.buffer-calculator.mass", "Mass (mg)")}
                         type="number"
                         value={mass}
                         onChange={(e) => setMass(e.target.value)}
@@ -527,7 +519,7 @@ export function BufferCalculator() {
 
                     <div>
                       <Label className="">{t("tools.buffer-calculator.volume", "Volume (mL)")}</Label>
-                      <Input
+                      <Input aria-label={t("tools.buffer-calculator.volume", "Volume (mL)")}
                         type="number"
                         value={volume}
                         onChange={(e) => setVolume(e.target.value)}
@@ -538,7 +530,7 @@ export function BufferCalculator() {
 
                     <div>
                       <Label className="">{t("tools.buffer-calculator.molarity", "Molarity (M)")}</Label>
-                      <Input
+                      <Input aria-label={t("tools.buffer-calculator.molarity", "Molarity (M)")}
                         type="number"
                         value={molarity}
                         onChange={(e) => setMolarity(e.target.value)}

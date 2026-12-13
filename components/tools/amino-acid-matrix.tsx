@@ -1,7 +1,7 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
-import { useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -122,8 +122,8 @@ export function AminoAcidMatrix() {
   const tableContainerRef = useRef<HTMLDivElement>(null)
 
   // Scroll to selected column when rowResidue or colResidue changes
-  const scrollToSelectedColumn = () => {
-    const container = tableContainerRef.current
+  useEffect(() => {
+    const container = tableContainerRef.current?.querySelector<HTMLElement>('[data-slot="table-container"]')
     if (!container) return
 
     // Find the header cell for the selected column
@@ -135,20 +135,18 @@ export function AminoAcidMatrix() {
 
       container.scrollTo({
         left: scrollLeft,
-        behavior: "smooth",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
       })
     }
-  }
+  }, [colResidue])
 
   const handleCellClick = (rowAA: string, colAA: string) => {
     setRowResidue(rowAA)
     setColResidue(colAA)
-    // Scroll to column after state updates
-    setTimeout(scrollToSelectedColumn, 10)
   }
 
   const getCellTone = (score: number, isSelected: boolean, isColumnActive: boolean, isIdentity: boolean) => {
-    if (isSelected) return "bg-primary/10 text-primary-foreground font-bold"
+    if (isSelected) return "bg-primary text-primary-foreground font-bold"
     if (isColumnActive) return "bg-primary/5"
     if (isIdentity) return "bg-muted/60"
     if (isDistanceMode) {
@@ -165,20 +163,18 @@ export function AminoAcidMatrix() {
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>
-          {isDistanceMode ? t("tools.amino-acid-matrix.nameDistance") : t("tools.amino-acid-matrix.name")}
-        </ToolPageTitle>
-        <ToolPageDescription>
-          {isDistanceMode ? t("tools.amino-acid-matrix.descriptionDistance") : t("tools.amino-acid-matrix.description")}
-        </ToolPageDescription>
-      </ToolPageHeader>
+      {isDistanceMode && (
+        <div className="mb-4">
+          <h2 className="font-medium">{t("tools.amino-acid-matrix.nameDistance")}</h2>
+          <p className="text-sm text-muted-foreground">{t("tools.amino-acid-matrix.descriptionDistance")}</p>
+        </div>
+      )}
       <ToolPageContent>
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 lg:grid-cols-3">
           <div className="space-y-2">
             <Label className="">{t("tools.amino-acid-matrix.matrixLabel")}</Label>
             <Select value={selectedMatrixId} onValueChange={setSelectedMatrixId}>
-              <SelectTrigger className="">
+              <SelectTrigger aria-label={t("tools.amino-acid-matrix.matrixLabel")} className="">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -194,11 +190,11 @@ export function AminoAcidMatrix() {
             </p>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-1">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
             <div className="space-y-2">
               <Label className="">{t("tools.amino-acid-matrix.rowLabel")}</Label>
               <Select value={rowResidue} onValueChange={setRowResidue}>
-                <SelectTrigger className="">
+                <SelectTrigger aria-label={t("tools.amino-acid-matrix.rowLabel")} className="">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -213,7 +209,7 @@ export function AminoAcidMatrix() {
             <div className="space-y-2">
               <Label className="">{t("tools.amino-acid-matrix.colLabel")}</Label>
               <Select value={colResidue} onValueChange={setColResidue}>
-                <SelectTrigger className="">
+                <SelectTrigger aria-label={t("tools.amino-acid-matrix.colLabel")} className="">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -303,7 +299,7 @@ export function AminoAcidMatrix() {
           </div>
         </div>
 
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="grid gap-2 lg:grid-cols-3">
           {isDistanceMode ? (
             <>
               <div className="flex items-center gap-2">

@@ -1,17 +1,31 @@
-"use client"
-
-import { I18nProvider } from "@/lib/i18n"
-import { ThemeProvider } from "@/components/theme-provider"
 import type { ReactNode } from "react"
+import { I18nProvider, type Locale } from "@/lib/i18n"
+import { zh } from "@/lib/i18n/locales/zh"
+import { en } from "@/lib/i18n/locales/en"
+import { PaletteTrigger } from "@/components/palette-trigger"
 
-interface ProvidersProps {
+// Send the catalog and only the active tool's form strings across the client boundary.
+export function Providers({ children, language, section }: {
   children: ReactNode
-}
-
-export function Providers({ children }: ProvidersProps) {
+  language: Locale
+  section?: string
+}) {
+  const dict = language === "zh" ? zh : en
+  const full = new Set([section])
+  if (section === "sequence-translation-orf") {
+    full.add("sequence-translation")
+    full.add("orf-finder")
+  }
+  const tools = Object.fromEntries(Object.entries(dict.tools).map(([key, entry]) => {
+    if (typeof entry === "string" || full.has(key)) return [key, entry]
+    if ("name" in entry && "description" in entry) return [key, { name: entry.name, description: entry.description }]
+    return [key, {}]
+  }))
+  const messages = { nav: dict.nav, common: dict.common, categories: dict.categories, tools }
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-      <I18nProvider>{children}</I18nProvider>
-    </ThemeProvider>
+    <I18nProvider language={language} messages={messages}>
+      {children}
+      <PaletteTrigger />
+    </I18nProvider>
   )
 }

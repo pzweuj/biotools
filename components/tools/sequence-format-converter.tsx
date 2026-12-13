@@ -1,7 +1,9 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { useClipboard } from "@/hooks/use-clipboard"
+import { CopyNotice } from "@/components/tool-actions"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
-import { useMemo, useState } from "react"
+import { useDeferredValue, useMemo, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
 import { Input } from "@/components/ui/input"
@@ -13,19 +15,14 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { RefreshCw, FileText, Filter, Copy } from "lucide-react"
 import { useI18n } from "@/lib/i18n"
-import { copyText } from "@/lib/bio"
 
-type SequenceRecord = {
-  id: string
-  description?: string
-  sequence: string
-  length: number
-  format: 'fasta' | 'genbank' | 'embl'
-}
+import { parseSequences, formatSequences } from "@/lib/sequence-formats"
 
 export function SequenceFormatConverter() {
   const { t } = useI18n()
   const [inputText, setInputText] = useState("")
+  const deferredText = useDeferredValue(inputText)
+  const parsedRecords = useMemo(() => parseSequences(deferredText), [deferredText])
   const [outputFormat, setOutputFormat] = useState<'fasta' | 'genbank' | 'embl'>('fasta')
   const [renamePattern, setRenamePattern] = useState("seq_{n}")
   const [minLength, setMinLength] = useState("")
@@ -33,230 +30,9 @@ export function SequenceFormatConverter() {
   const [removeDuplicates, setRemoveDuplicates] = useState(false)
   const [processedText, setProcessedText] = useState("")
 
-  // 解析FASTA格式
-  const parseFASTA = (text: string): SequenceRecord[] => {
-    const records: SequenceRecord[] = []
-    const lines = text.trim().split('\n')
-    let currentRecord: Partial<SequenceRecord> | null = null
-
-    for (const line of lines) {
-      if (line.startsWith('>')) {
-        if (currentRecord) {
-          records.push({
-            ...currentRecord,
-            sequence: currentRecord.sequence || '',
-            length: (currentRecord.sequence || '').length,
-            format: 'fasta'
-          } as SequenceRecord)
-        }
-        const header = line.substring(1).trim()
-        const spaceIndex = header.indexOf(' ')
-        currentRecord = {
-          id: spaceIndex > 0 ? header.substring(0, spaceIndex) : header,
-          description: spaceIndex > 0 ? header.substring(spaceIndex + 1) : undefined,
-          sequence: ''
-        }
-      } else if (currentRecord && line.trim()) {
-        currentRecord.sequence += line.trim().toUpperCase()
-      }
-    }
-
-    if (currentRecord) {
-      records.push({
-        ...currentRecord,
-        sequence: currentRecord.sequence || '',
-        length: (currentRecord.sequence || '').length,
-        format: 'fasta'
-      } as SequenceRecord)
-    }
-
-    return records
-  }
-
-  // 简化的GenBank解析
-  const parseGenBank = (text: string): SequenceRecord[] => {
-    const records: SequenceRecord[] = []
-    const entries = text.split('//').filter(entry => entry.trim())
-
-    for (const entry of entries) {
-      const lines = entry.trim().split('\n')
-      let id = ''
-      let description = ''
-      let sequence = ''
-      let inOrigin = false
-
-      for (const line of lines) {
-        if (line.startsWith('LOCUS')) {
-          id = line.split(/\s+/)[1] || 'unknown'
-        } else if (line.startsWith('DEFINITION')) {
-          description = line.substring(10).trim()
-        } else if (line.startsWith('ORIGIN')) {
-          inOrigin = true
-        } else if (inOrigin && line.trim() && !line.startsWith('//')) {
-          const seqLine = line.replace(/^\s*\d+\s*/, '').replace(/\s/g, '').toUpperCase()
-          sequence += seqLine
-        }
-      }
-
-      if (id && sequence) {
-        records.push({
-          id,
-          description: description || undefined,
-          sequence,
-          length: sequence.length,
-          format: 'genbank'
-        })
-      }
-    }
-
-    return records
-  }
-
-  // 简化的EMBL解析
-  const parseEMBL = (text: string): SequenceRecord[] => {
-    const records: SequenceRecord[] = []
-    const entries = text.split('//').filter(entry => entry.trim())
-
-    for (const entry of entries) {
-      const lines = entry.trim().split('\n')
-      let id = ''
-      let description = ''
-      let sequence = ''
-      let inSequence = false
-
-      for (const line of lines) {
-        if (line.startsWith('ID')) {
-          id = line.split(/\s+/)[1] || 'unknown'
-        } else if (line.startsWith('DE')) {
-          description += line.substring(2).trim() + ' '
-        } else if (line.startsWith('SQ')) {
-          inSequence = true
-        } else if (inSequence && line.trim() && !line.startsWith('//')) {
-          const seqLine = line.replace(/^\s*/, '').replace(/\s/g, '').replace(/\d/g, '').toUpperCase()
-          sequence += seqLine
-        }
-      }
-
-      if (id && sequence) {
-        records.push({
-          id,
-          description: description.trim() || undefined,
-          sequence,
-          length: sequence.length,
-          format: 'embl'
-        })
-      }
-    }
-
-    return records
-  }
-
-  // 自动检测格式并解析
-  const parseSequences = (text: string): SequenceRecord[] => {
-    if (!text.trim()) return []
-
-    // 检测FASTA格式
-    if (text.includes('>')) {
-      return parseFASTA(text)
-    }
-    // 检测GenBank格式
-    else if (text.includes('LOCUS') && text.includes('ORIGIN')) {
-      return parseGenBank(text)
-    }
-    // 检测EMBL格式
-    else if (text.includes('ID   ') && text.includes('SQ   ')) {
-      return parseEMBL(text)
-    }
-    // 默认作为纯序列处理
-    else {
-      const cleanSeq = text.replace(/[^A-Za-z]/g, '').toUpperCase()
-      if (cleanSeq) {
-        return [{
-          id: 'sequence_1',
-          sequence: cleanSeq,
-          length: cleanSeq.length,
-          format: 'fasta'
-        }]
-      }
-    }
-
-    return []
-  }
-
-  // 格式化输出
-  const formatSequences = (records: SequenceRecord[], format: string): string => {
-    switch (format) {
-      case 'fasta':
-        return records.map(record => {
-          const header = record.description ? `${record.id} ${record.description}` : record.id
-          return `>${header}\n${record.sequence}`
-        }).join('\n\n')
-
-      case 'genbank':
-        return records.map(record => {
-          const lines = [`LOCUS       ${record.id}                     ${record.length} bp    DNA     linear   UNK 01-JAN-1980`]
-          if (record.description) {
-            lines.push(`DEFINITION  ${record.description}`)
-          }
-          lines.push('ACCESSION   .')
-          lines.push('VERSION     .')
-          lines.push('KEYWORDS    .')
-          lines.push('SOURCE      .')
-          lines.push('  ORGANISM  .')
-          lines.push('FEATURES             Location/Qualifiers')
-          lines.push('ORIGIN      ')
-          
-          // 格式化序列，每行60个字符，每10个字符一组
-          const seq = record.sequence
-          for (let i = 0; i < seq.length; i += 60) {
-            const chunk = seq.substring(i, i + 60)
-            const formatted = chunk.match(/.{1,10}/g)?.join(' ') || chunk
-            lines.push(`${String(i + 1).padStart(9)} ${formatted}`)
-          }
-          lines.push('//')
-          return lines.join('\n')
-        }).join('\n\n')
-
-      case 'embl':
-        return records.map(record => {
-          const lines = [`ID   ${record.id}; SV 1; linear; genomic DNA; STD; UNK; ${record.length} BP.`]
-          lines.push('XX')
-          lines.push('AC   .')
-          lines.push('XX')
-          lines.push('DT   01-JAN-1980 (Rel. 1, Created)')
-          lines.push('XX')
-          if (record.description) {
-            lines.push(`DE   ${record.description}`)
-            lines.push('XX')
-          }
-          lines.push('KW   .')
-          lines.push('XX')
-          lines.push('OS   .')
-          lines.push('OC   .')
-          lines.push('XX')
-          lines.push('FH   Key             Location/Qualifiers')
-          lines.push('FH')
-          lines.push(`SQ   Sequence ${record.length} BP; A; C; G; T; other;`)
-          
-          // 格式化序列
-          const seq = record.sequence
-          for (let i = 0; i < seq.length; i += 60) {
-            const chunk = seq.substring(i, i + 60)
-            const formatted = chunk.match(/.{1,10}/g)?.join(' ') || chunk
-            lines.push(`     ${formatted}${' '.repeat(Math.max(0, 66 - formatted.length))}${i + chunk.length}`)
-          }
-          lines.push('//')
-          return lines.join('\n')
-        }).join('\n\n')
-
-      default:
-        return ''
-    }
-  }
-
   // 处理序列
   const processSequences = () => {
-    let records = parseSequences(inputText)
+    let records = deferredText === inputText ? parsedRecords : parseSequences(inputText)
     
     if (records.length === 0) {
       setProcessedText('')
@@ -292,11 +68,9 @@ export function SequenceFormatConverter() {
     setProcessedText(output)
   }
 
-  const parsedRecords = useMemo(() => parseSequences(inputText), [inputText])
 
-  const copyToClipboard = () => {
-    copyText(processedText).catch(() => {})
-  }
+  const { copy, notice } = useClipboard()
+  const copyToClipboard = () => copy(processedText)
 
   const clearAll = () => {
     setInputText('')
@@ -309,14 +83,7 @@ export function SequenceFormatConverter() {
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>
-          {t("tools.sequence-format-converter.name", "Sequence Format Converter")}
-        </ToolPageTitle>
-        <ToolPageDescription>
-          {t("tools.sequence-format-converter.description", "Convert between FASTA/GenBank/EMBL formats, rename IDs, filter by length, and remove duplicates")}
-        </ToolPageDescription>
-      </ToolPageHeader>
+      <CopyNotice message={notice} />
       <ToolPageContent>
         {/* 输入区域 */}
         <Card className="border-2 border-dashed border-border/50">
@@ -365,7 +132,7 @@ export function SequenceFormatConverter() {
               <div className="space-y-2">
                 <Label className="">{t("tools.sequence-format-converter.outputFormat", "Output Format")}</Label>
                 <Select value={outputFormat} onValueChange={(value) => setOutputFormat(value as 'fasta' | 'genbank' | 'embl')}>
-                  <SelectTrigger className="">
+                  <SelectTrigger aria-label={t("tools.sequence-format-converter.outputFormat", "Output Format")} className="">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -379,7 +146,7 @@ export function SequenceFormatConverter() {
               {/* ID重命名模式 */}
               <div className="space-y-2">
                 <Label className="">{t("tools.sequence-format-converter.renamePattern", "ID Rename Pattern")}</Label>
-                <Input
+                <Input aria-label={t("tools.sequence-format-converter.renamePattern", "ID Rename Pattern")}
                   placeholder="seq_{n} or {id}_new"
                   value={renamePattern}
                   onChange={(e) => setRenamePattern(e.target.value)}
@@ -394,14 +161,14 @@ export function SequenceFormatConverter() {
               <div className="space-y-2">
                 <Label className="">{t("tools.sequence-format-converter.lengthFilter", "Length Filter")}</Label>
                 <div className="flex gap-2">
-                  <Input
+                  <Input aria-label={t("tools.sequence-format-converter.minLength", "Min")}
                     placeholder={t("tools.sequence-format-converter.minLength", "Min")}
                     value={minLength}
                     onChange={(e) => setMinLength(e.target.value)}
                     className="font-mono"
                     type="number"
                   />
-                  <Input
+                  <Input aria-label={t("tools.sequence-format-converter.maxLength", "Max")}
                     placeholder={t("tools.sequence-format-converter.maxLength", "Max")}
                     value={maxLength}
                     onChange={(e) => setMaxLength(e.target.value)}
@@ -471,7 +238,7 @@ export function SequenceFormatConverter() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <Textarea
+              <Textarea aria-label={t("tools.sequence-format-converter.output")}
                 value={processedText}
                 readOnly
                 className="terminal-input min-h-[200px] font-mono"

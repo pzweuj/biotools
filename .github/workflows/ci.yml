@@ -22,12 +22,12 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 10.7.0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: pnpm
 
       - name: Install dependencies
@@ -46,3 +46,13 @@ jobs:
         run: pnpm build
         env:
           NEXT_TELEMETRY_DISABLED: "1"
+
+      - name: Check static content and bundle budgets
+        run: |
+          pnpm check:seo
+          pnpm check:size
+
+      - name: Browser regression tests (local production server)
+        run: |
+          python -m pip install websocket-client==1.8.0
+          pnpm check:browser

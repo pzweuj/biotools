@@ -1,5 +1,5 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { useMemo, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -208,14 +208,6 @@ export function ProteinPurificationCalculator() {
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>
-          {t("tools.protein-purification.name", "Protein Purification Calculator")}
-        </ToolPageTitle>
-        <ToolPageDescription>
-          {t("tools.protein-purification.description", "Protein concentration assays, purification fold calculation, recovery statistics, and SDS-PAGE gel concentration")}
-        </ToolPageDescription>
-      </ToolPageHeader>
       <ToolPageContent>
         <Tabs defaultValue="assay" className="w-full">
           <TabsList className="grid w-full grid-cols-4">
@@ -252,7 +244,7 @@ export function ProteinPurificationCalculator() {
                     <div>
                       <Label className="">{t("tools.protein-purification.assayMethod", "Assay Method")}</Label>
                       <Select value={selectedAssay} onValueChange={setSelectedAssay}>
-                        <SelectTrigger className="">
+                        <SelectTrigger aria-label={t("tools.protein-purification.assayMethod", "Assay Method")} className="">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -267,7 +259,7 @@ export function ProteinPurificationCalculator() {
 
                     <div>
                       <Label className="">{t("tools.protein-purification.absorbance", "Absorbance")}</Label>
-                      <Input
+                      <Input aria-label={t("tools.protein-purification.absorbance", "Absorbance")}
                         type="number"
                         step="0.001"
                         value={absorbance}
@@ -279,7 +271,7 @@ export function ProteinPurificationCalculator() {
 
                     <div>
                       <Label className="">{t("tools.protein-purification.standardCurve", "Standard Curve")}</Label>
-                      <Input
+                      <Input aria-label={t("tools.protein-purification.standardCurve", "Standard Curve")}
                         value={standardCurve}
                         onChange={(e) => setStandardCurve(e.target.value)}
                         className="font-mono"
@@ -289,7 +281,7 @@ export function ProteinPurificationCalculator() {
 
                     <div>
                       <Label className="">{t("tools.protein-purification.dilutionFactor", "Dilution Factor")}</Label>
-                      <Input
+                      <Input aria-label={t("tools.protein-purification.dilutionFactor", "Dilution Factor")}
                         type="number"
                         value={dilutionFactor}
                         onChange={(e) => setDilutionFactor(e.target.value)}
@@ -370,7 +362,7 @@ export function ProteinPurificationCalculator() {
                     <div key={step.id} className="grid grid-cols-1 md:grid-cols-6 gap-2 p-3 border rounded-lg">
                       <div>
                         <Label className="text-xs">{t("tools.protein-purification.stepName", "Step")}</Label>
-                        <Input
+                        <Input aria-label={t("tools.protein-purification.stepName", "Step")}
                           value={step.name}
                           onChange={(e) => updatePurificationStep(step.id, 'name', e.target.value)}
                           className="font-mono text-xs"
@@ -378,7 +370,7 @@ export function ProteinPurificationCalculator() {
                       </div>
                       <div>
                         <Label className="text-xs">{t("tools.protein-purification.volume", "Volume (mL)")}</Label>
-                        <Input
+                        <Input aria-label={t("tools.protein-purification.volume", "Volume (mL)")}
                           type="number"
                           value={step.volume}
                           onChange={(e) => updatePurificationStep(step.id, 'volume', parseFloat(e.target.value) || 0)}
@@ -387,7 +379,7 @@ export function ProteinPurificationCalculator() {
                       </div>
                       <div>
                         <Label className="text-xs">{t("tools.protein-purification.totalProtein", "Total Protein (mg)")}</Label>
-                        <Input
+                        <Input aria-label={t("tools.protein-purification.totalProtein", "Total Protein (mg)")}
                           type="number"
                           value={step.totalProtein}
                           onChange={(e) => updatePurificationStep(step.id, 'totalProtein', parseFloat(e.target.value) || 0)}
@@ -396,7 +388,7 @@ export function ProteinPurificationCalculator() {
                       </div>
                       <div>
                         <Label className="text-xs">{t("tools.protein-purification.totalActivity", "Total Activity (U)")}</Label>
-                        <Input
+                        <Input aria-label={t("tools.protein-purification.totalActivity", "Total Activity (U)")}
                           type="number"
                           value={step.totalActivity}
                           onChange={(e) => updatePurificationStep(step.id, 'totalActivity', parseFloat(e.target.value) || 0)}
@@ -508,7 +500,7 @@ export function ProteinPurificationCalculator() {
                   <div className="space-y-3">
                     <div>
                       <Label className="">{t("tools.protein-purification.targetMW", "Target Protein MW (kDa)")}</Label>
-                      <Input
+                      <Input aria-label={t("tools.protein-purification.targetMW", "Target Protein MW (kDa)")}
                         type="number"
                         value={targetMW}
                         onChange={(e) => setTargetMW(e.target.value)}

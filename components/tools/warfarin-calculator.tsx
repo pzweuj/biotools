@@ -1,5 +1,5 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -23,35 +23,13 @@ export function WarfarinCalculator() {
     <ToolPage>
       <div className="mx-auto w-full max-w-4xl space-y-8">
 
-          <ToolPageHeader className="text-center space-y-4">
-            <div className="flex items-center justify-center">
-              <img 
-                src="https://github.com/pzweuj/Warfarin-Dosage-Calculator/raw/refs/heads/main/public/favicon.ico" 
-                alt="Warfarin Calculator Icon"
-                className="w-16 h-16 mr-4"
-                onError={(e) => {
-                  // Fallback to a simple icon if the image fails to load
-                  e.currentTarget.style.display = 'none'
-                }}
-              />
-              <div>
-                <ToolPageTitle>
-                  Warfarin Dosage Calculator
-                </ToolPageTitle>
-                <ToolPageDescription>
-                  {t("tools.warfarin.subtitle", "Pharmacogenomic-Based Warfarin Dosing Prediction")}
-                </ToolPageDescription>
-              </div>
-            </div>
-            
-            <div className="flex items-center justify-center gap-2 flex-wrap">
+          <div className="flex items-center justify-center gap-2 flex-wrap">
               <Badge variant="secondary" className="">React</Badge>
               <Badge variant="outline" className="">Pharmacogenomics</Badge>
               <Badge variant="outline" className="">Clinical Tool</Badge>
               <Badge variant="outline" className="">IWPC</Badge>
               <Badge variant="outline" className="">Multiple Models</Badge>
             </div>
-          </ToolPageHeader>
 
           <ToolPageContent className="space-y-6">
             {/* Project Description */}
@@ -121,7 +99,7 @@ export function WarfarinCalculator() {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex items-center justify-center gap-4 pt-4">
+            <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
               <Button 
                 onClick={handleVisitSite}
                 className="bg-primary hover:bg-primary/90 text-primary-foreground"

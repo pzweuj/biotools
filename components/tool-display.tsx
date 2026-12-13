@@ -1,32 +1,32 @@
 "use client"
 
 import { useI18n } from "@/lib/i18n"
+import { ToolPageHeader, ToolPageTitle, ToolPageDescription } from "./tool-page"
 import type { Tool } from "@/types/tool"
 
-interface ToolDisplayProps {
-  tool: Tool | null
-}
-
-export function ToolDisplay({ tool }: ToolDisplayProps) {
-  const { t } = useI18n()
-
-  if (!tool) {
-    return (
-      <div className="flex min-h-full items-center justify-center px-6 py-12">
-        <div className="max-w-md text-center">
-          <div className="mb-6 font-mono text-5xl text-primary">{">"}_</div>
-          <h2 className="mb-3 font-display text-3xl font-medium leading-tight">{t("nav.welcome")}</h2>
-          <p className="text-pretty text-sm leading-6 text-muted-foreground">{t("nav.welcomeDesc")}</p>
-        </div>
-      </div>
-    )
-  }
-
+export function ToolDisplay({ tool }: { tool: Tool }) {
+  const { t, locale } = useI18n()
+  const zh = locale === "zh"
+  const modes = zh
+    ? { local: "本地计算", proxy: "联网查询", "external-link": "打开外站" }
+    : { local: "Local computation", proxy: "Online query", "external-link": "External website" }
   const ToolComponent = tool.component
-
+  const Icon = tool.icon
   return (
-    <div className="tool-display min-h-full px-4 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12">
+    <div className="tool-display min-h-full px-4 py-7 sm:px-7 sm:py-10 lg:px-10">
       <div className="mx-auto w-full max-w-[92rem]">
+        <ToolPageHeader>
+          <div className="mb-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+            <Icon className="size-5 text-foreground" />
+            <span>{t("categories." + tool.category)}</span>
+            <span className="rounded border px-2 py-1 font-medium text-foreground">{modes[tool.executionMode]}</span>
+            <a className="underline underline-offset-4" href="/privacy.html" target="_blank" rel="noopener noreferrer">
+              {zh ? "隐私政策" : "Privacy"}
+            </a>
+          </div>
+          <ToolPageTitle>{t(tool.nameKey)}</ToolPageTitle>
+          <ToolPageDescription>{t(tool.descriptionKey)}</ToolPageDescription>
+        </ToolPageHeader>
         <ToolComponent />
       </div>
     </div>

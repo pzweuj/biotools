@@ -1,5 +1,5 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { useMemo, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -123,14 +123,6 @@ export function QpcrDataAnalyzer() {
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>
-          {t("tools.qpcr-data-analyzer.name", "qPCR Data Analyzer")}
-        </ToolPageTitle>
-        <ToolPageDescription>
-          {t("tools.qpcr-data-analyzer.description", "Ct calculation, ΔΔCt relative quantification, standard curve fitting, and efficiency calculation")}
-        </ToolPageDescription>
-      </ToolPageHeader>
       <ToolPageContent>
         <Tabs defaultValue="ddct" className="w-full">
           <TabsList className="grid w-full grid-cols-2">
@@ -157,7 +149,7 @@ export function QpcrDataAnalyzer() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
                     <Label className="">{t("tools.qpcr-data-analyzer.referenceGene", "Reference Gene")}</Label>
-                    <Input
+                    <Input aria-label={t("tools.qpcr-data-analyzer.referenceGene", "Reference Gene")}
                       value={referenceGene}
                       onChange={(e) => setReferenceGene(e.target.value)}
                       className="font-mono"
@@ -166,7 +158,7 @@ export function QpcrDataAnalyzer() {
                   </div>
                   <div>
                     <Label className="">{t("tools.qpcr-data-analyzer.controlGroup", "Control Group")}</Label>
-                    <Input
+                    <Input aria-label={t("tools.qpcr-data-analyzer.controlGroup", "Control Group")}
                       value={controlGroup}
                       onChange={(e) => setControlGroup(e.target.value)}
                       className="font-mono"
@@ -175,7 +167,7 @@ export function QpcrDataAnalyzer() {
                   </div>
                   <div>
                     <Label className="">{t("tools.qpcr-data-analyzer.treatmentGroup", "Treatment Group")}</Label>
-                    <Input
+                    <Input aria-label={t("tools.qpcr-data-analyzer.treatmentGroup", "Treatment Group")}
                       value={treatmentGroup}
                       onChange={(e) => setTreatmentGroup(e.target.value)}
                       className="font-mono"
@@ -186,7 +178,7 @@ export function QpcrDataAnalyzer() {
 
                 <div className="space-y-2">
                   <Label className="">{t("tools.qpcr-data-analyzer.ctData", "Ct Data (Sample, Target, Ct, Group)")}</Label>
-                  <Textarea
+                  <Textarea aria-label={t("tools.qpcr-data-analyzer.ctData", "Ct Data (Sample, Target, Ct, Group)")}
                     placeholder={t("tools.qpcr-data-analyzer.ctPlaceholder", "Sample1\tGAPDH\t20.5\tcontrol\nSample1\tGeneX\t25.2\tcontrol\nSample2\tGAPDH\t20.8\ttreatment\nSample2\tGeneX\t23.1\ttreatment")}
                     value={ctInput}
                     onChange={(e) => setCtInput(e.target.value)}
@@ -251,7 +243,7 @@ export function QpcrDataAnalyzer() {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <Label className="">{t("tools.qpcr-data-analyzer.dilutionData", "Dilution Data (Dilution, Ct)")}</Label>
-                  <Textarea
+                  <Textarea aria-label={t("tools.qpcr-data-analyzer.dilutionData", "Dilution Data (Dilution, Ct)")}
                     placeholder={t("tools.qpcr-data-analyzer.dilutionPlaceholder", "1000000\t15.2\n100000\t18.5\n10000\t21.8\n1000\t25.1\n100\t28.4")}
                     value={standardCurveInput}
                     onChange={(e) => setStandardCurveInput(e.target.value)}

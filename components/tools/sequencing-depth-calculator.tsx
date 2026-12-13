@@ -1,5 +1,5 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { useState, useCallback } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -217,14 +217,6 @@ export function SequencingDepthCalculator() {
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>
-          {t("tools.sequencing-depth.name", "Sequencing Depth Calculator")}
-        </ToolPageTitle>
-        <ToolPageDescription>
-          {t("tools.sequencing-depth.description", "Calculate NGS sequencing depth and required reads number")}
-        </ToolPageDescription>
-      </ToolPageHeader>
       <ToolPageContent>
         {/* 计算模式选择 */}
         <Card className="border-2 border-dashed border-border/50">
@@ -278,7 +270,7 @@ export function SequencingDepthCalculator() {
                 {t("tools.sequencing-depth.targetSize", "目标区域大小")}
               </Label>
               <div className="flex gap-2">
-                <Input
+                <Input aria-label={t("tools.sequencing-depth.targetSize", "目标区域大小")}
                   type="number"
                   placeholder={mode === "target-to-data" ? "1.5 (例如：外显子组)" : "1.5"}
                   value={targetSize}
@@ -287,7 +279,7 @@ export function SequencingDepthCalculator() {
                   className="flex-1 font-mono"
                 />
                 <Select value={targetSizeUnit} onValueChange={setTargetSizeUnit}>
-                  <SelectTrigger className="w-24 ">
+                  <SelectTrigger aria-label={t("tools.sequencing-depth.targetSize", "目标区域大小") + " " + t("common.unit")} className="w-24 ">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -309,7 +301,7 @@ export function SequencingDepthCalculator() {
                 {t("tools.sequencing-depth.readLength", "读长")}
               </Label>
               <div className="flex gap-2">
-                <Input
+                <Input aria-label={t("tools.sequencing-depth.readLength", "读长")}
                   type="number"
                   placeholder="150"
                   value={readLength}
@@ -318,7 +310,7 @@ export function SequencingDepthCalculator() {
                   className="flex-1 font-mono"
                 />
                 <Select value={readLengthUnit} onValueChange={setReadLengthUnit}>
-                  <SelectTrigger className="w-24 ">
+                  <SelectTrigger aria-label={t("tools.sequencing-depth.readLength", "读长") + " " + t("common.unit")} className="w-24 ">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -337,7 +329,7 @@ export function SequencingDepthCalculator() {
               <Label className="text-base font-semibold ">
                 {t("tools.sequencing-depth.captureEfficiency", "捕获效率 (%)")}
               </Label>
-              <Input
+              <Input aria-label={t("tools.sequencing-depth.captureEfficiency", "捕获效率 (%)")}
                 type="number"
                 placeholder="80"
                 value={captureEfficiency}
@@ -358,7 +350,7 @@ export function SequencingDepthCalculator() {
                 <Label className="text-base font-semibold ">
                   {t("tools.sequencing-depth.targetDepth", "目标深度 (×)")}
                 </Label>
-                <Input
+                <Input aria-label={t("tools.sequencing-depth.targetDepth", "目标深度 (×)")}
                   type="number"
                   placeholder="1000"
                   value={targetDepth}
@@ -376,7 +368,7 @@ export function SequencingDepthCalculator() {
                   {t("tools.sequencing-depth.inputDataSize", "数据量")}
                 </Label>
                 <div className="flex gap-2">
-                  <Input
+                  <Input aria-label={t("tools.sequencing-depth.inputDataSize", "数据量")}
                     type="number"
                     placeholder="10"
                     value={inputDataSize}
@@ -385,7 +377,7 @@ export function SequencingDepthCalculator() {
                     className="flex-1 font-mono"
                   />
                   <Select value={inputDataSizeUnit} onValueChange={setInputDataSizeUnit}>
-                    <SelectTrigger className="w-24 ">
+                    <SelectTrigger aria-label={t("tools.sequencing-depth.inputDataSize", "数据量") + " " + t("common.unit")} className="w-24 ">
                       <SelectValue placeholder="Gb" />
                     </SelectTrigger>
                     <SelectContent>

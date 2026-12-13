@@ -6,8 +6,7 @@ export interface ToolMeta {
   descriptionKey: string
   category: string
   icon: React.ComponentType<{ className?: string }>
-  /** 是否需要联网（外部 API / 跳转外站）。默认 false（纯本地计算） */
-  external?: boolean
+  executionMode: "local" | "proxy" | "external-link"
 }
 
 export interface Tool extends ToolMeta {
@@ -23,5 +22,5 @@ export interface ToolCategory {
 export interface ToolMetaCategory {
   id: string
   nameKey: string
-  tools: ToolMeta[]
+  tools: readonly ToolMeta[]
 }

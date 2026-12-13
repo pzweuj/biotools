@@ -24,8 +24,8 @@ interface Options<T> {
 
 const PREFIX = "biotools:tool:"
 
-function isBrowser() {
-  return typeof window !== "undefined" && typeof sessionStorage !== "undefined"
+function defaultSerialize<T>(value: T) {
+  return JSON.stringify(value)
 }
 
 export function useToolStorage<T>(
@@ -34,54 +34,65 @@ export function useToolStorage<T>(
   options?: Options<T>,
 ): [T, (value: T | ((prev: T) => T)) => void, () => void] {
   const fullKey = `${PREFIX}${key}`
-  const serialize = options?.serialize ?? ((v: T) => JSON.stringify(v))
-  const deserialize = options?.deserialize ?? ((raw: string) => JSON.parse(raw) as T)
+  const serialize = options?.serialize ?? defaultSerialize
   const debounceMs = options?.debounceMs ?? 200
 
-  // 仅在客户端读取，避免 SSR 不一致
-  const [value, setValue] = useState<T>(() => {
-    if (!isBrowser()) {
-      return typeof initialValue === "function" ? (initialValue as () => T)() : initialValue
-    }
+  const initial = () => typeof initialValue === "function" ? (initialValue as () => T)() : initialValue
+  const [draft, setDraft] = useState(() => {
     try {
-      const raw = sessionStorage.getItem(fullKey)
-      if (raw !== null) return deserialize(raw)
-    } catch {}
-    return typeof initialValue === "function" ? (initialValue as () => T)() : initialValue
+      const raw = window.sessionStorage.getItem(fullKey)
+      if (raw !== null) {
+        const value: T = options?.deserialize ? options.deserialize(raw) : JSON.parse(raw)
+        return { value, dirty: false }
+      }
+    } catch {
+      // Browser storage may be disabled.
+    }
+    return { value: initial(), dirty: false }
   })
 
-  const writeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const latestValueRef = useRef(value)
-  latestValueRef.current = value
+  const pending = useRef<(() => void) | null>(null)
 
-  // 写入：防抖
+  // Cancel only the timer on edits. Flush the last committed value on navigation.
   useEffect(() => {
-    if (!isBrowser()) return
-    if (writeTimerRef.current) clearTimeout(writeTimerRef.current)
-    writeTimerRef.current = setTimeout(() => {
-      try {
-        sessionStorage.setItem(fullKey, serialize(latestValueRef.current))
-      } catch {
-        // 可能因为隐身模式 / quota / 序列化失败而抛错；忽略
-      }
-    }, debounceMs)
+    const flush = () => pending.current?.()
+    window.addEventListener("pagehide", flush)
     return () => {
-      if (writeTimerRef.current) clearTimeout(writeTimerRef.current)
+      window.removeEventListener("pagehide", flush)
+      flush()
     }
-  }, [value, fullKey, serialize, debounceMs])
+  }, [fullKey])
+
+  useEffect(() => {
+    if (!draft.dirty) return
+    const save = () => {
+      if (pending.current !== save) return
+      pending.current = null
+      try {
+        sessionStorage.setItem(fullKey, serialize(draft.value))
+      } catch {
+        // Preserve the in-memory draft when quota is exhausted.
+      }
+    }
+    pending.current = save
+    const timer = window.setTimeout(save, debounceMs)
+    return () => window.clearTimeout(timer)
+  }, [draft, fullKey, serialize, debounceMs])
 
   const update = useCallback((next: T | ((prev: T) => T)) => {
-    setValue((prev) => (typeof next === "function" ? (next as (p: T) => T)(prev) : next))
+    setDraft((prev) => ({
+      value: typeof next === "function" ? (next as (p: T) => T)(prev.value) : next,
+      dirty: true,
+    }))
   }, [])
 
-  const reset = useCallback(() => {
-    if (isBrowser()) {
-      try {
-        sessionStorage.removeItem(fullKey)
-      } catch {}
-    }
-    setValue(typeof initialValue === "function" ? (initialValue as () => T)() : initialValue)
-  }, [fullKey, initialValue])
+  const reset = () => {
+    pending.current = null
+    try {
+      sessionStorage.removeItem(fullKey)
+    } catch {}
+    setDraft({ value: initial(), dirty: false })
+  }
 
-  return [value, update, reset]
+  return [draft.value, update, reset]
 }

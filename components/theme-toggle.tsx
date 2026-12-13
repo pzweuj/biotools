@@ -23,7 +23,7 @@ export function ThemeToggle() {
     <Button
       variant="ghost"
       size="sm"
-      className="h-8 w-8 p-0 hover:bg-primary/10 hover:text-primary transition-colors duration-200"
+      className="h-11 w-11 sm:h-9 sm:w-9 p-0 hover:bg-primary/10 hover:text-primary transition-colors duration-200"
       onClick={toggle}
       aria-label={t("nav.toggleTheme", "Toggle theme")}
       title={t("nav.toggleTheme", "Toggle theme")}

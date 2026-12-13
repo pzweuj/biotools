@@ -12,7 +12,7 @@ export default function ToolError({
   reset: () => void
 }) {
   useEffect(() => {
-    console.error("[BioTools tool] error:", error)
+    if (process.env.NODE_ENV !== "production") console.error("[BioTools tool] error:", error)
   }, [error])
 
   return (
@@ -22,8 +22,11 @@ export default function ToolError({
         <h2 className="text-xl font-bold text-foreground font-mono">
           Tool failed to load / 工具加载失败
         </h2>
-        <p className="text-xs text-muted-foreground font-mono break-words">
-          {error?.message || "Unknown error"}
+        <p role="alert" className="text-xs text-muted-foreground font-mono break-words">
+          {process.env.NODE_ENV === "production"
+            ? "请重试，或返回首页。Please retry or return home."
+            : error.message}
+          {error.digest && <span className="block">{error.digest}</span>}
         </p>
         <div className="flex gap-2 justify-center pt-2">
           <Button onClick={reset} size="sm" variant="default" className="font-mono">

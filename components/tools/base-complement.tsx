@@ -1,5 +1,7 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent, ToolSection } from "@/components/tool-page"
+import { useClipboard } from "@/hooks/use-clipboard"
+import { CopyNotice } from "@/components/tool-actions"
+import { ToolPage, ToolPageContent, ToolSection } from "@/components/tool-page"
 
 import { Fragment, useState } from "react"
 import { Textarea } from "@/components/ui/textarea"
@@ -9,7 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Copy, Check, Download } from "lucide-react"
 import { useI18n } from "@/lib/i18n"
-import { copyText, downloadBlob } from "@/lib/bio"
+import { downloadBlob } from "@/lib/bio"
 import { useToolStorage } from "@/hooks/use-tool-storage"
 import { TryExample } from "@/components/try-example"
 
@@ -75,7 +77,7 @@ export function BaseComplement() {
   const [input, setInput] = useToolStorage("base-complement:input", "")
   const [output, setOutput] = useState("")
   const [preserveDelimiters, setPreserveDelimiters] = useToolStorage("base-complement:preserveDelimiters", false)
-  const [copied, setCopied] = useState(false)
+  const { copy, copied, resetCopy, notice } = useClipboard()
 
   // 完整的IUPAC碱基互补映射表
   const getComplementMap = () => {
@@ -209,20 +211,10 @@ export function BaseComplement() {
   const clearAll = () => {
     setInput("")
     setOutput("")
-    setCopied(false)
+    resetCopy()
   }
 
-  const copyToClipboard = async () => {
-    if (!output) return
-
-    try {
-      await copyText(output)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch (err) {
-      console.error('Failed to copy text: ', err)
-    }
-  }
+  const copyToClipboard = () => output && copy(output)
 
   const downloadOutput = () => {
     if (!output) return
@@ -236,10 +228,7 @@ export function BaseComplement() {
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>{t("tools.base-complement.name")}</ToolPageTitle>
-        <ToolPageDescription>{t("tools.base-complement.description")}</ToolPageDescription>
-      </ToolPageHeader>
+      <CopyNotice message={notice} />
       <ToolPageContent>
         {/* 输入框 */}
         <div className="space-y-2">

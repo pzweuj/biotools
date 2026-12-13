@@ -16,10 +16,10 @@
   --secondary: #f3f4f6;
   --secondary-foreground: #374151;
   --muted: #f3f4f6;
-  --muted-foreground: #6b7280;
+  --muted-foreground: #596273;
   --accent: #374151;
   --accent-foreground: #ffffff;
-  --destructive: #ef4444;
+  --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
   --border: #e5e7eb;
   --input: #ffffff;
@@ -56,7 +56,7 @@
   --muted-foreground: #9ca3af;
   --accent: #d1d5db;
   --accent-foreground: #111827;
-  --destructive: #ef4444;
+  --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
   --border: #4b5563;
   --input: #1f2937;
@@ -78,7 +78,7 @@
 
 /* Tailwind v4 theme configuration */
 @theme inline {
-  --font-sans: var(--font-geist-sans), "Noto Sans SC Variable", "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-sans: var(--font-geist-sans), "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-display: "Newsreader Variable", "Songti SC", "STSong", "SimSun", serif;
   --color-background: var(--background);
@@ -126,7 +126,7 @@
 
   body {
     @apply bg-background text-foreground font-sans;
-    font-family: var(--font-geist-sans), "Noto Sans SC Variable", "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-family: var(--font-geist-sans), "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
 
     /* 修复 webkit 兼容性问题 */
     -webkit-text-size-adjust: 100%;
@@ -234,35 +234,69 @@ input, textarea {
   background: rgba(255, 255, 255, 0.3);
 }
 
-/* 移动端适配 */
-@media (max-width: 767px) {
-  .workspace-layout {
-    grid-template-columns: minmax(0, 1fr) !important;
+@layer components {
+  .nav-control {
+    display: inline-flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    place-items: center;
+    border-radius: 0.5rem;
+    flex-shrink: 0;
   }
+  .nav-control:hover { background: var(--muted); }
+}
 
-  /* Keep the transparent button hit area accessible while the visible tab stays compact. */
-  .sidebar-toggle-button {
-    min-width: 44px;
-    min-height: 44px;
-    touch-action: manipulation;
+.workspace-layout { grid-template-columns: minmax(0, 1fr); }
+
+@media (min-width: 768px) {
+  .workspace-layout { grid-template-columns: 18rem minmax(0, 1fr); }
+  .workspace-layout[data-collapsed="true"] { grid-template-columns: 0 minmax(0, 1fr); }
+}
+
+:where(a, button, input, textarea, select):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.tool-page code, .tool-page-header, .tool-page label { overflow-wrap: anywhere; }
+.tool-display { container-type: inline-size; }
+
+@container (max-width: 43rem) {
+  .tool-page :is(input, select, textarea) { font-size: 1rem; }
+  .tool-page :is(button, a)[data-slot="button"] {
+    min-height: 2.75rem;
+    height: auto;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
-  
-  /* Only the visible tab scales on press; the 44px hit area remains stable. */
-  .sidebar-toggle-button:active .sidebar-toggle-visual {
-    transform: scale(0.95);
-    transition: transform 0.1s ease-in-out;
+  .tool-page :is(input, select, [data-slot="select-trigger"]) { min-height: 2.75rem; }
+  .tool-page [data-slot="select-trigger"] {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    text-align: left;
+    white-space: normal;
   }
-  
-  /* 防止移动端双击缩放 */
-  .sidebar-toggle-button {
-    -webkit-touch-callout: none;
-    -webkit-user-select: none;
-    -khtml-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
+  .tool-page [data-slot="select-trigger"] > [data-slot="select-value"] {
+    display: block;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    -webkit-line-clamp: unset;
   }
+  .tool-page [role="tablist"] {
+    display: flex;
+    width: 100%;
+    height: auto;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .tool-page [role="tab"] { flex: 1 0 auto; min-height: 2.75rem; }
+  .tool-page .flex.gap-2:has(> :is(button, [data-slot="button"], code)) { flex-wrap: wrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,5 +1,5 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { useMemo, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -212,14 +212,6 @@ export function QpcrFluorescenceChannelTool() {
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>
-          {t("tools.qpcr-fluorescence.name", "qPCR Fluorescence Channel Tool")}
-        </ToolPageTitle>
-        <ToolPageDescription>
-          {t("tools.qpcr-fluorescence.description", "Fluorophore database, channel design, and multiplex PCR optimization")}
-        </ToolPageDescription>
-      </ToolPageHeader>
       <ToolPageContent>
         <Tabs defaultValue="database" className="w-full">
           <TabsList className="grid w-full grid-cols-3">
@@ -250,7 +242,7 @@ export function QpcrFluorescenceChannelTool() {
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                   <div>
                     <Label className="">{t("tools.qpcr-fluorescence.search", "Search")}</Label>
-                    <Input
+                    <Input aria-label={t("tools.qpcr-fluorescence.search", "Search")}
                       placeholder={t("tools.qpcr-fluorescence.searchPlaceholder", "Name or application...")}
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
@@ -260,7 +252,7 @@ export function QpcrFluorescenceChannelTool() {
                   <div>
                     <Label className="">{t("tools.qpcr-fluorescence.brightness", "Brightness")}</Label>
                     <Select value={filterBrightness} onValueChange={setFilterBrightness}>
-                      <SelectTrigger className="">
+                      <SelectTrigger aria-label={t("tools.qpcr-fluorescence.brightness", "Brightness")} className="">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -274,7 +266,7 @@ export function QpcrFluorescenceChannelTool() {
                   <div>
                     <Label className="">{t("tools.qpcr-fluorescence.cost", "Cost")}</Label>
                     <Select value={filterCost} onValueChange={setFilterCost}>
-                      <SelectTrigger className="">
+                      <SelectTrigger aria-label={t("tools.qpcr-fluorescence.cost", "Cost")} className="">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -353,7 +345,7 @@ export function QpcrFluorescenceChannelTool() {
                 <div className="space-y-2">
                   <Label className="">{t("tools.qpcr-fluorescence.instrument", "qPCR Instrument")}</Label>
                   <Select value={selectedInstrument} onValueChange={setSelectedInstrument}>
-                    <SelectTrigger className="">
+                    <SelectTrigger aria-label={t("tools.qpcr-fluorescence.instrument", "qPCR Instrument")} className="">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -427,7 +419,7 @@ export function QpcrFluorescenceChannelTool() {
                   <div className="space-y-2">
                     {multiplexTargets.map((target, index) => (
                       <div key={index} className="flex items-center gap-2">
-                        <Input
+                        <Input aria-label={t("tools.qpcr-fluorescence.targets", "PCR Targets") + " " + (index + 1)}
                           value={target}
                           onChange={(e) => {
                             const newTargets = [...multiplexTargets]

@@ -1,7 +1,10 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { useWorkerTask } from "@/hooks/use-worker-task"
+import { ToolActions } from "@/components/tool-actions"
+import { usePagination } from "@/components/tool-pagination"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useMemo, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -19,66 +22,35 @@ import { sequenceStatsTableRows, type SequenceResult, type analyzeSequenceStats 
 
 export function SequenceStats() {
   const { t } = useI18n()
-  const [sequences, setSequences] = useToolStorage("sequence-stats:input", "")
+  const [sequences, setSequences, resetSequences] = useToolStorage("sequence-stats:input", "")
   const [results, setResults] = useState<SequenceResult[]>([])
-  const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [inputError, setInputError] = useState<string | null>(null)
-
-  const activeWorker = useRef<Worker | null>(null)
   const tableRows = useMemo(() => sequenceStatsTableRows(results), [results])
-
-  useEffect(() => () => activeWorker.current?.terminate(), [])
-
-  const cancelAnalysis = () => {
-    activeWorker.current?.terminate()
-    activeWorker.current = null
-    setIsAnalyzing(false)
-  }
+  const fasta = useMemo(() => results.map((r) => ({ id: r.name || "seq_" + r.id, sequence: r.cleanSequence })), [results])
+  const page = usePagination(results)
+  const { run, cancel: cancelAnalysis, busy: isAnalyzing } = useWorkerTask<string, ReturnType<typeof analyzeSequenceStats>>(
+    () => new Worker(new URL("./sequence-stats.worker.ts", import.meta.url), { type: "module" }),
+  )
 
   const analyzeSequences = () => {
     if (!sequences.trim()) return
-    cancelAnalysis()
     setInputError(null)
-    setIsAnalyzing(true)
-
-    try {
-      const worker = new Worker(new URL("./sequence-stats.worker.ts", import.meta.url), { type: "module" })
-      activeWorker.current = worker
-      worker.onmessage = (event: MessageEvent<ReturnType<typeof analyzeSequenceStats>>) => {
-        if (activeWorker.current !== worker) return
-        setResults(event.data.results)
-        setInputError(event.data.inputError)
-        cancelAnalysis()
-      }
-      worker.onerror = () => {
-        if (activeWorker.current !== worker) return
-        setInputError(t("tools.sequence-stats.analysisFailed"))
-        cancelAnalysis()
-      }
-      worker.postMessage(sequences)
-    } catch {
-      setInputError(t("tools.sequence-stats.analysisFailed"))
-      cancelAnalysis()
-    }
+    run(sequences, (data) => {
+      setResults(data.results)
+      setInputError(data.inputError)
+    }, () => setInputError(t("tools.sequence-stats.analysisFailed")))
   }
 
   const changeInput = (value: string) => {
     cancelAnalysis()
-    setSequences(value)
+    if (value) setSequences(value)
+    else resetSequences()
     setResults([])
     setInputError(null)
   }
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>
-          {t("tools.sequence-stats.name")}
-        </ToolPageTitle>
-        <ToolPageDescription>
-          {t("tools.sequence-stats.description")}
-        </ToolPageDescription>
-      </ToolPageHeader>
       <ToolPageContent>
         <div className="space-y-2">
           <Label htmlFor="sequences" className="">
@@ -98,7 +70,7 @@ export function SequenceStats() {
           {inputError && <Alert variant="destructive"><AlertDescription>{inputError}</AlertDescription></Alert>}
         </div>
 
-        <div className="flex gap-2">
+        <ToolActions>
           <Button
             onClick={analyzeSequences}
             className="flex-1 "
@@ -118,7 +90,7 @@ export function SequenceStats() {
           >
             {t("common.clear")}
           </Button>
-        </div>
+        </ToolActions>
 
         {results.length > 0 && (
           <div className="space-y-4">
@@ -128,6 +100,7 @@ export function SequenceStats() {
               </div>
             </div>
 
+            {page.controls}
             <Tabs defaultValue="overview" className="w-full">
               <TabsList className="grid w-full grid-cols-4">
                 <TabsTrigger value="overview" className="text-xs">
@@ -157,7 +130,7 @@ export function SequenceStats() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {results.map((result) => (
+                      {page.items.map((result) => (
                         <TableRow key={result.id} className="hover:bg-muted/50 transition-colors">
                           <TableCell className="font-mono">
                             <div className="font-medium">{result.name}</div>
@@ -214,7 +187,7 @@ export function SequenceStats() {
               </TabsContent>
 
               <TabsContent value="composition" className="space-y-4">
-                {results.map((result) => (
+                {page.items.map((result) => (
                   <Card key={result.id} className="border">
                     <CardHeader className="pb-3">
                       <CardTitle className="text-sm ">{result.name}</CardTitle>
@@ -254,7 +227,7 @@ export function SequenceStats() {
               </TabsContent>
 
               <TabsContent value="repeats" className="space-y-4">
-                {results.map((result) => (
+                {page.items.map((result) => (
                   <Card key={result.id} className="border">
                     <CardHeader className="pb-3">
                       <CardTitle className="text-sm ">{result.name}</CardTitle>
@@ -296,7 +269,7 @@ export function SequenceStats() {
               </TabsContent>
 
               <TabsContent value="dinucleotide" className="space-y-4">
-                {results.map((result) => (
+                {page.items.map((result) => (
                   <Card key={result.id} className="border">
                     <CardHeader className="pb-3">
                       <CardTitle className="text-sm ">{result.name}</CardTitle>
@@ -324,7 +297,7 @@ export function SequenceStats() {
             <ResultActions
               rows={results}
               tableRows={tableRows}
-              fasta={results.map((r: SequenceResult) => ({ id: r.name || `seq_${r.id}`, sequence: r.cleanSequence }))}
+              fasta={fasta}
               filename="sequence-stats-results"
             />
           </div>

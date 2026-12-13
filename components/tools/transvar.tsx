@@ -1,5 +1,7 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { useClipboard } from "@/hooks/use-clipboard"
+import { CopyNotice } from "@/components/tool-actions"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -10,8 +12,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useI18n } from "@/lib/i18n"
-import { copyText } from "@/lib/bio"
-import { Copy, Send, AlertCircle, ExternalLink, Dna, Database } from "lucide-react"
+import { Copy, Send, AlertCircle, ExternalLink, Database } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -112,7 +113,7 @@ function parseTransvarResults(resultStr: string): ParsedResult[] {
 export function TransVar() {
   const { t } = useI18n()
   const [loading, setLoading] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const { copy, copied, notice } = useClipboard()
 
   // Input parameters
   const [variant, setVariant] = useState("")
@@ -187,15 +188,7 @@ export function TransVar() {
   }
 
   // Copy result
-  const handleCopy = async (text: string) => {
-    try {
-      await copyText(text)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch (err) {
-      console.error("Failed to copy:", err)
-    }
-  }
+  const handleCopy =  (text: string) => copy(text)
 
   // Render annotation result for one database as a table
   const renderAnnotationResult = (item: TransvarResult, idx: number) => {
@@ -330,7 +323,7 @@ export function TransVar() {
         {t("tools.transvar.viewRawJson")}
       </summary>
       <div className="mt-2 border-2 border-muted rounded-md p-1 bg-muted/20">
-        <Textarea
+        <Textarea aria-label={"JSON"}
           value={JSON.stringify(data, null, 2)}
           readOnly
           className="font-mono text-xs min-h-[200px] border-0 bg-background"
@@ -342,11 +335,9 @@ export function TransVar() {
   // Main render
   return (
     <ToolPage>
+      <CopyNotice message={notice} />
 
-        <ToolPageHeader>
-          <ToolPageTitle>{t("tools.transvar.name")}</ToolPageTitle>
-          <ToolPageDescription>{t("tools.transvar.description")}</ToolPageDescription>
-          <Alert className="mt-4 bg-yellow-50 dark:bg-yellow-950/20 border-yellow-200 dark:border-yellow-900">
+        <Alert className="mb-5 bg-yellow-50 dark:bg-yellow-950/20 border-yellow-200 dark:border-yellow-900">
             <AlertCircle className="h-4 w-4 text-yellow-600 dark:text-yellow-500" />
             <AlertDescription className="text-yellow-800 dark:text-yellow-300">
               <span className="inline-flex items-center flex-wrap gap-1">
@@ -363,7 +354,6 @@ export function TransVar() {
               </span>
             </AlertDescription>
           </Alert>
-        </ToolPageHeader>
         <ToolPageContent>
           {/* Input Mode Selection */}
           <div className="space-y-2">
@@ -416,7 +406,7 @@ export function TransVar() {
             <div className="space-y-2">
               <Label className="text-base font-semibold">{t("tools.transvar.refversion")}</Label>
               <Select value={refversion} onValueChange={setRefversion}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("tools.transvar.refversion")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -430,7 +420,7 @@ export function TransVar() {
             <div className="space-y-2">
               <Label className="text-base font-semibold">{t("tools.transvar.annotationMode")}</Label>
               <Select value={mode} onValueChange={setMode}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("tools.transvar.annotationMode")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -1,5 +1,8 @@
 export const en = {
   common: {
+    organism: "Organism",
+    unit: "Unit",
+    copyFailed: "Copy failed. Check clipboard permissions or copy manually.",
     loading: "Loading...",
     error: "Error",
     success: "Success",

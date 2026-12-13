@@ -12,8 +12,7 @@ export default function GlobalError({
   reset: () => void
 }) {
   useEffect(() => {
-    // 仅在生产环境写一条 error 级别（next.config 的 removeConsole 保留 error）
-    console.error("[BioTools] Unhandled error:", error)
+    if (process.env.NODE_ENV !== "production") console.error("[BioTools] Unhandled error:", error)
   }, [error])
 
   return (

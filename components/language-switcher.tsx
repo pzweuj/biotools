@@ -11,16 +11,16 @@ export function LanguageSwitcher() {
       <Button
         variant={locale === "zh" ? "default" : "ghost"}
         size="sm"
-        onClick={() => switchLocale("zh")}
-        className="h-8 px-2 text-xs"
+        aria-pressed={locale === "zh"} onClick={() => switchLocale("zh")}
+        className="h-10 min-w-10 px-1 text-xs sm:h-8"
       >
         中文
       </Button>
       <Button
         variant={locale === "en" ? "default" : "ghost"}
         size="sm"
-        onClick={() => switchLocale("en")}
-        className="h-8 px-2 text-xs"
+        aria-pressed={locale === "en"} onClick={() => switchLocale("en")}
+        className="h-10 min-w-10 px-1 text-xs sm:h-8"
       >
         EN
       </Button>

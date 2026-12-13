@@ -1,5 +1,5 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -182,14 +182,6 @@ export function SgRNADesigner() {
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>
-          {t("tools.sgrna-designer.name", "sgRNA Designer")}
-        </ToolPageTitle>
-        <ToolPageDescription>
-          {t("tools.sgrna-designer.description", "Design and score CRISPR sgRNAs with PAM site detection")}
-        </ToolPageDescription>
-      </ToolPageHeader>
       <ToolPageContent>
         {/* 输入区域 */}
         <Card className="border-2 border-dashed border-border/50">
@@ -201,7 +193,7 @@ export function SgRNADesigner() {
               <div className="flex items-center gap-2">
                 <Label className="text-xs whitespace-nowrap">{t("tools.sgrna-designer.pamType", "PAM Type")}:</Label>
                 <Select value={pamType} onValueChange={(value) => { setPamType(value as PAMType); setResults([]); setInputError(null); setSkippedUnknown(0) }}>
-                  <SelectTrigger className="w-[180px] ">
+                  <SelectTrigger aria-label={t("tools.sgrna-designer.pamType", "PAM Type")} className="w-[180px] ">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -223,7 +215,7 @@ export function SgRNADesigner() {
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Textarea
+            <Textarea aria-label={t("tools.sgrna-designer.inputSequence")}
               placeholder={t(
                 "tools.sgrna-designer.placeholder",
                 "Enter target DNA sequence (FASTA format or plain text):\n>Target_Gene\nATGGCTAGCTAGCTAGC..."

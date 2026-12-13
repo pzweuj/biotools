@@ -1,5 +1,5 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { useMemo, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -168,18 +168,10 @@ export function RestrictionEnzymesTool() {
     return { ok: false, reason: t("tools.restriction-enzymes.tool.seqMismatch", "Overhang sequences are not compatible") }
   }
 
-  const cloneCheck = useMemo(checkCloningCompatibility, [vectorSeq, insertSeq, vectorEnz, insertEnz])
+  const cloneCheck = useMemo(checkCloningCompatibility, [vectorSeq, insertSeq, vectorEnz, insertEnz, t])
 
   return (
     <ToolPage>
-      <ToolPageHeader>
-        <ToolPageTitle>
-          {t("tools.restriction-enzymes.name", "Restriction Enzyme Tool")}
-        </ToolPageTitle>
-        <ToolPageDescription>
-          {t("tools.restriction-enzymes.description", "Find common sites, render digestion map, multi-enzyme analysis, and basic cloning planning")}
-        </ToolPageDescription>
-      </ToolPageHeader>
       <ToolPageContent>
         {/* Sequence and enzymes */}
         <Card className="border-2 border-dashed border-border/50">
@@ -193,7 +185,7 @@ export function RestrictionEnzymesTool() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div className="md:col-span-2">
                 <Label className="">{t("tools.restriction-enzymes.sequence", "Input DNA Sequence")}</Label>
-                <Textarea value={sequence} onChange={(e) => setSequence(e.target.value)} rows={6} className="terminal-input font-mono" placeholder=">Template\nATGC..." />
+                <Textarea aria-label={t("tools.restriction-enzymes.sequence", "Input DNA Sequence")} value={sequence} onChange={(e) => setSequence(e.target.value)} rows={6} className="terminal-input font-mono" placeholder=">Template\nATGC..." />
                 <div className="text-xs text-muted-foreground font-mono mt-1">{cleanSeq.length} bp</div>
                 <div className="text-xs text-muted-foreground font-mono">{t("tools.restriction-enzymes.sequenceHint", "Plain multi-line input is one sequence; FASTA input must contain exactly one record.")}</div>
                 {!sequenceValid && <Alert variant="destructive"><AlertDescription>{sequenceError ?? t("tools.restriction-enzymes.invalidSequence", "Sequence may contain DNA/IUPAC symbols only; invalid characters are not silently removed.")}</AlertDescription></Alert>}
@@ -273,11 +265,11 @@ export function RestrictionEnzymesTool() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label className="">{t("tools.restriction-enzymes.vector", "Vector Sequence")}</Label>
-                <Textarea rows={4} className="terminal-input font-mono" value={vectorSeq} onChange={(e) => setVectorSeq(e.target.value)} />
+                <Textarea aria-label={t("tools.restriction-enzymes.vector", "Vector Sequence")} rows={4} className="terminal-input font-mono" value={vectorSeq} onChange={(e) => setVectorSeq(e.target.value)} />
                 <div className="flex items-center gap-2">
                   <Label className="text-xs">{t("tools.restriction-enzymes.enzyme", "Enzyme")}</Label>
                   <Select value={vectorEnz} onValueChange={setVectorEnz}>
-                    <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label={t("tools.restriction-enzymes.enzyme", "Enzyme")} className="w-28"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {ENZYMES.map(e => <SelectItem key={e.name} value={e.name} className="">{e.name}</SelectItem>)}
                     </SelectContent>
@@ -286,11 +278,11 @@ export function RestrictionEnzymesTool() {
               </div>
               <div className="space-y-2">
                 <Label className="">{t("tools.restriction-enzymes.insert", "Insert Sequence")}</Label>
-                <Textarea rows={4} className="terminal-input font-mono" value={insertSeq} onChange={(e) => setInsertSeq(e.target.value)} />
+                <Textarea aria-label={t("tools.restriction-enzymes.insert", "Insert Sequence")} rows={4} className="terminal-input font-mono" value={insertSeq} onChange={(e) => setInsertSeq(e.target.value)} />
                 <div className="flex items-center gap-2">
                   <Label className="text-xs">{t("tools.restriction-enzymes.enzyme", "Enzyme")}</Label>
                   <Select value={insertEnz} onValueChange={setInsertEnz}>
-                    <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label={t("tools.restriction-enzymes.enzyme", "Enzyme")} className="w-28"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {ENZYMES.map(e => <SelectItem key={e.name} value={e.name} className="">{e.name}</SelectItem>)}
                     </SelectContent>

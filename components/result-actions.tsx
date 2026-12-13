@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useClipboard } from "@/hooks/use-clipboard"
+import { CopyNotice } from "./tool-actions"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -13,7 +14,7 @@ import {
 import { Download, Copy, Check, ChevronDown, FileSpreadsheet, FileJson, FileText, Table } from "lucide-react"
 import { useI18n } from "@/lib/i18n"
 import type { ExportFormat, FastaLike } from "@/lib/bio/export"
-import { copyText, downloadBlob, extFor, mimeFor, toDelimited, toFastaText, toMarkdownTable } from "@/lib/bio/export"
+import { downloadBlob, extFor, mimeFor, toDelimited, toFastaText, toMarkdownTable } from "@/lib/bio/export"
 
 export interface ResultActionsProps<T = Record<string, unknown>> {
   rows: T[]
@@ -33,7 +34,7 @@ export function ResultActions<T>({
   hide = [],
 }: ResultActionsProps<T>) {
   const { t } = useI18n()
-  const [copied, setCopied] = useState(false)
+  const { copy, copied, notice } = useClipboard()
 
   const hasRows = tableRows.length > 0
   const hasFasta = fasta && fasta.length > 0
@@ -63,19 +64,14 @@ export function ResultActions<T>({
   }
   const copyTable = async () => {
     const text = toDelimited(tableRows, "\t", { headers, clipboard: true })
-    try {
-      await copyText(text)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      // clipboard failed — ignore
-    }
+    await copy(text)
   }
 
   const hidden = new Set(hide)
 
   return (
     <div className="flex items-center gap-2 pt-4">
+      <CopyNotice message={notice} />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="sm" className="gap-1.5">

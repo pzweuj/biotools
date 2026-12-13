@@ -1,5 +1,7 @@
 "use client"
-import { ToolPage, ToolPageHeader, ToolPageTitle, ToolPageDescription, ToolPageContent } from "@/components/tool-page"
+import { useClipboard } from "@/hooks/use-clipboard"
+import { CopyNotice } from "@/components/tool-actions"
+import { ToolPage, ToolPageContent } from "@/components/tool-page"
 
 import { useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -8,7 +10,6 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { useI18n } from "@/lib/i18n"
-import { copyText } from "@/lib/bio"
 import { convertAminoAcidVariant, type AminoAcidConversionMode, type StopCodonFormat } from "@/lib/bio/amino-acid-converter"
 import { Copy, ArrowLeftRight } from "lucide-react"
 
@@ -20,7 +21,7 @@ export function AaConverter() {
   const [output, setOutput] = useState("")
   const [conversionMode, setConversionMode] = useState<AminoAcidConversionMode>("toOne") // 转换方向
   const [stopCodonFormat, setStopCodonFormat] = useState<StopCodonFormat>("Ter") // 终止密码子格式
-  const [copied, setCopied] = useState(false)
+  const { copy, copied, notice } = useClipboard()
 
   // 计算当前行数
   const lineCount = input.trim() ? input.split("\n").length : 0
@@ -36,15 +37,7 @@ export function AaConverter() {
   }
 
   // 复制结果
-  const handleCopy = async () => {
-    try {
-      await copyText(output)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch (err) {
-      console.error("Failed to copy:", err)
-    }
-  }
+  const handleCopy = () => output && copy(output)
 
   // 清空
   const handleClear = () => {
@@ -54,11 +47,8 @@ export function AaConverter() {
 
   return (
     <ToolPage>
+      <CopyNotice message={notice} />
 
-        <ToolPageHeader>
-          <ToolPageTitle>{t("tools.aa-converter.name")}</ToolPageTitle>
-          <ToolPageDescription>{t("tools.aa-converter.description")}</ToolPageDescription>
-        </ToolPageHeader>
         <ToolPageContent>
           {/* 转换方向选择 */}
           <div className="space-y-3">
