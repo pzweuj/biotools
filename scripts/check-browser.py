@@ -92,14 +92,22 @@ def interactions(page):
     until("document.querySelector('#sequences') && !document.querySelector('dialog[open]')")
     until("localStorage.getItem('biotools:recent-tools')?.includes('sequence-stats')")
     js("localStorage.setItem('biotools:favorites',JSON.stringify(['base-complement']))")
-    for tool in ["sequence-stats", "base-complement"]:
+    for width, tool in [(320, "sequence-stats"), (2552, "base-complement")]:
+        page.viewport(width)
         page.key("k", 75, 2)
         until("document.activeElement.hasAttribute('cmdk-input')")
+        assert js("getComputedStyle(document.activeElement).outlineStyle === 'none'")
+        assert js("getComputedStyle(document.activeElement.closest('.tool-search')).outlineStyle === 'solid'")
+        results = js("document.querySelector('[cmdk-list]').getBoundingClientRect().toJSON()")
+        assert 0 < results["left"] < results["right"] < width and results["bottom"] <= 800
+        if width == 2552:
+            assert results["width"] >= 768
         page.command("Input.insertText", text=tool)
         until("document.querySelectorAll('[cmdk-item]').length===1")
         assert js("document.querySelector('[cmdk-item]').getAttribute('data-value')") == tool
         page.key("Escape", 27)
         until("!document.querySelector('[cmdk-input]')")
+    page.viewport(320)
 
     # Navigate immediately after a native edit, before the 200 ms debounce expires.
     js("document.querySelector('#sequences').focus()")

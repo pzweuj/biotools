@@ -46,30 +46,32 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   return (
     <Command.Dialog open shouldFilter={false} onOpenChange={(open) => { if (!open) onClose() }}
       label={t("common.search")}
-      className="fixed inset-0 z-[100] flex items-start justify-center p-2 pt-[8dvh] sm:pt-[15dvh]">
+      className="fixed inset-0 z-[100] flex items-start justify-center p-3 pt-[6dvh] sm:p-6 sm:pt-[12dvh]">
       <div className="fixed inset-0 bg-black/40" aria-hidden="true" onClick={onClose} />
-      <div className="relative w-full max-w-lg overflow-hidden rounded-xl border bg-card shadow-lg">
-        <div className="flex items-center gap-2 border-b px-3">
-          <Search size={18} />
-          <Command.Input value={search} onValueChange={setSearch} autoFocus
-            placeholder={zh ? "搜索工具…" : "Search tools…"}
-            className="h-12 min-w-0 flex-1 bg-transparent outline-none" />
-          <button className="nav-control" aria-label={t("common.cancel")} onClick={onClose}><X size={18} /></button>
+      <div className="relative flex max-h-full w-full max-w-3xl flex-col overflow-hidden rounded-2xl border bg-card shadow-xl 2xl:max-w-4xl">
+        <div className="flex shrink-0 items-center gap-2 border-b p-3 sm:gap-3 sm:px-5 sm:[@media(min-height:30rem)]:py-5">
+          <div className="tool-search flex min-w-0 flex-1 items-center gap-3 rounded-lg border bg-background px-3 sm:px-4">
+            <Search className="size-5 shrink-0 text-muted-foreground sm:size-6" />
+            <Command.Input value={search} onValueChange={setSearch} autoFocus
+              placeholder={zh ? "搜索工具…" : "Search tools…"}
+              className="h-12 min-w-0 flex-1 bg-transparent text-base placeholder:text-muted-foreground sm:h-14 sm:text-xl" />
+          </div>
+          <button className="nav-control" aria-label={t("common.cancel")} onClick={onClose}><X size={22} /></button>
         </div>
-        <Command.List className="max-h-[min(60dvh,28rem)] overflow-y-auto p-2">
+        <Command.List className="min-h-0 max-h-[min(62dvh,40rem)] overflow-y-auto overscroll-contain p-2 sm:p-3">
           <Command.Empty className="p-6 text-center text-sm">{t("tools.noResults")}</Command.Empty>
           {groups.map(({ name, tools }) => tools.length > 0 && (
-            <Command.Group key={name} heading={name} className="[&_[cmdk-group-heading]]:p-2 [&_[cmdk-group-heading]]:text-xs">
+            <Command.Group key={name} heading={name} className="[&_[cmdk-group-heading]]:p-2 [&_[cmdk-group-heading]]:text-sm [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground sm:[&_[cmdk-group-heading]]:px-3">
               {tools.map((tool) => {
                 const selected = favorites.includes(tool.id)
                 const Icon = tool.icon
                 return (
                   <Command.Item key={tool.id} value={tool.id}
                     onSelect={() => { onClose(); router.push(path("/tools/" + tool.id)) }}
-                    className="flex cursor-pointer items-center gap-3 rounded-md px-2 text-sm aria-selected:bg-muted">
-                    <Icon className="size-4 shrink-0" />
+                    className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-0.5 text-sm aria-selected:bg-foreground/10 sm:gap-4 sm:px-3 sm:py-1.5 sm:text-base">
+                    <Icon className="size-4 shrink-0 sm:size-5" />
                     <span className="min-w-0 flex-1">{t(tool.nameKey)}</span>
-                    {tool.executionMode !== "local" && <Globe size={14} />}
+                    {tool.executionMode !== "local" && <Globe className="size-4 shrink-0 text-muted-foreground" />}
                     <button className="nav-control" aria-pressed={selected}
                       aria-label={(zh ? "收藏 " : "Favorite ") + t(tool.nameKey)}
                       onKeyDown={(event) => event.stopPropagation()}
@@ -78,7 +80,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
                         toggleFavorite(tool.id)
                         setFavorites(loadFavorites())
                       }}>
-                      <Star size={16} fill={selected ? "currentColor" : "none"} />
+                      <Star size={18} fill={selected ? "currentColor" : "none"} />
                     </button>
                   </Command.Item>
                 )
@@ -86,7 +88,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
             </Command.Group>
           ))}
         </Command.List>
-        <div className="hidden border-t p-3 text-xs text-muted-foreground sm:block">
+        <div className="hidden shrink-0 border-t px-6 py-3 text-sm text-muted-foreground sm:[@media(min-height:30rem)]:block">
           {zh ? "↑↓ 导航　 ↵ 打开　 Esc 关闭" : "↑↓ Navigate　 ↵ Open　 Esc Close"}
         </div>
       </div>

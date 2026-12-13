@@ -58,10 +58,10 @@ export function ToolSidebar({ selectedToolId, children, onNavigate }: ToolSideba
           <h2 className="font-medium">{t("nav.subtitle")}</h2>
           {children}
         </div>
-        <label className="mt-3 flex items-center gap-2 rounded-md border bg-background px-3 focus-within:ring-2">
+        <label className="tool-search mt-3 flex items-center gap-2 rounded-md border bg-background px-3">
           <Search size={16} />
           <input type="search" value={search} placeholder={t("common.search")} aria-label={t("common.search")}
-            onChange={(e) => setSearch(e.target.value)} className="h-11 min-w-0 flex-1 bg-transparent outline-none md:h-9 md:text-sm" />
+            onChange={(e) => setSearch(e.target.value)} className="h-11 min-w-0 flex-1 bg-transparent md:h-9 md:text-sm" />
         </label>
       </div>
       <div ref={viewport} className="sidebar-scroll min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-3">

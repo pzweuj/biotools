@@ -49,10 +49,10 @@ export function ProjectIntro() {
         {zh ? "本地工具在浏览器中运行。联网工具会在提交前说明数据去向。" :
           "Local tools run in your browser. Online tools explain where data goes before submission."}
       </p>
-      <div className="mt-6 flex items-center gap-3 rounded-lg border border-foreground/30 px-4 focus-within:ring-2">
+      <div className="tool-search mt-6 flex items-center gap-3 rounded-lg border border-foreground/30 px-4">
         <Search size={20} className="text-muted-foreground" />
         <input type="text" value={search} onChange={(event) => setSearch(event.target.value)}
-          aria-label={placeholder} placeholder={placeholder} className="h-13 min-w-0 flex-1 bg-transparent outline-none" />
+          aria-label={placeholder} placeholder={placeholder} className="h-13 min-w-0 flex-1 bg-transparent" />
         {search && <button className="nav-control" onClick={() => setSearch("")} aria-label={t("common.clear")}><X size={18} /></button>}
       </div>
       {query ? (

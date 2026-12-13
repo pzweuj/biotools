@@ -260,6 +260,14 @@ input, textarea {
   outline-offset: 2px;
 }
 
+/* Keep the search icon and input inside one rounded focus indicator. */
+.tool-search:has(> input:focus-visible) {
+  border-color: var(--muted-foreground);
+  outline: 3px solid var(--ring);
+}
+
+.tool-search > input:focus-visible { outline: none; }
+
 .tool-page code, .tool-page-header, .tool-page label { overflow-wrap: anywhere; }
 .tool-display { container-type: inline-size; }
 

@@ -32,7 +32,7 @@ pnpm build
 pnpm start
 ```
 
-### Production checks for 2.5.0
+### Production checks for 2.5.1
 
 Chinese and English directories are available at `/` and `/en`. Switching languages within a tool keeps its current input. Subsequent navigation uses localized URLs.
 
